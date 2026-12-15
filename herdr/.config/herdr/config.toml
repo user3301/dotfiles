@@ -9,7 +9,7 @@ agent_panel_sort = "spaces"
 show_agent_labels_on_pane_borders = true
 status_indicators = "symbols"
 [theme]
-name = "dracula"
+name = "gruvbox"
 auto_switch = false
 
 [[keys.command]]
