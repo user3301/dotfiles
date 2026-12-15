@@ -3,7 +3,7 @@
 
   inputs = {
     # Nixpkgs - stable release
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     claude-code-nix = {
       url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -17,7 +17,7 @@
 
     # Home Manager - for user-level configuration
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -53,9 +53,7 @@
 
       claudeOverlay = inputs.claude-code-nix.overlays.default;
 
-      # nixpkgs lags upstream copilot-cli releases; bump to the latest GitHub
-      # release, using the platform tarballs since the universal one no longer
-      # runs unpatched (see nixpkgs#534884 — drop once it lands)
+      # Keep a newer Copilot CLI with the webview libraries nixpkgs treats as optional.
       copilotOverlay = final: prev: {
         github-copilot-cli = prev.github-copilot-cli.overrideAttrs (
           finalAttrs: oldAttrs:
@@ -79,11 +77,6 @@
               final.dbus
               final.xdotool
             ];
-            # Match upstream nixpkgs for optional Foundry Local libraries.
-            autoPatchelfIgnoreMissingDeps = oldAttrs.autoPatchelfIgnoreMissingDeps ++ [
-              "libonnxruntime-genai.so"
-              "libonnxruntime.so.1"
-            ];
             src = final.fetchurl {
               url = "https://github.com/github/copilot-cli/releases/download/v${finalAttrs.version}/github-copilot-${finalAttrs.version}-${platform}.tgz";
               hash =
@@ -96,21 +89,6 @@
           }
         );
       };
-
-      # roslyn.nvim requires a newer server than this channel provides.
-      roslynOverlay =
-        final: _prev:
-        let
-          recipe = final.fetchFromGitHub {
-            owner = "NixOS";
-            repo = "nixpkgs";
-            rev = "ca0dc65018ebc2b7669325a31e2519c524866f81";
-            hash = "sha256-147ZUA9Sqw17lyo+Fntiqv73Nu0c6IfVb/0ilcFcZYQ=";
-          };
-        in
-        {
-          roslyn-ls = final.callPackage "${recipe}/pkgs/by-name/ro/roslyn-ls/package.nix" { };
-        };
 
       # azure-cli 2.77.0 (see nixpkgs-azure-cli input above) instead of
       # whatever version the main nixpkgs channel currently carries.
@@ -133,7 +111,6 @@
               nixpkgs.overlays = [
                 claudeOverlay
                 copilotOverlay
-                roslynOverlay
                 azureCliOverlay
               ];
               home-manager = {

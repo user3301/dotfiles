@@ -12,7 +12,7 @@
     pyright
     rust-analyzer
     gopls
-    roslyn-ls # C# LSP, pinned by roslynOverlay in flake.nix
+    roslyn-ls # C# LSP
 
     # Formatters
     stylua

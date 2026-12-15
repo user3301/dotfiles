@@ -43,11 +43,11 @@ test/debug adapters are not configured. C# formatting uses Roslyn's LSP
 formatting through LazyVim's normal fallback.
 
 The pinned plugin requires Neovim >= 0.12 and Roslyn >=
-`5.12.0-1.26453.19`. On NixOS, `roslynOverlay` in `flake.nix` supplies
-`roslyn-ls` 5.12.0-1.26475.2, while `home/modules/languages.nix` supplies the
-.NET 10 SDK. Projects with a `global.json` may require additional SDKs.
-See [version pinning](../../../docs/EXAMPLE-VERSION-PINNING.md) for the server
-recipe and its writable-cache patch.
+`5.12.0-1.26453.19`. On NixOS, `home/modules/neovim.nix` installs `roslyn-ls`
+directly from nixpkgs. The package puts the composition cache in
+`$XDG_CACHE_HOME/roslyn` (default `~/.cache/roslyn`) outside the read-only
+Nix store. `home/modules/languages.nix` supplies the .NET 10 SDK. Projects
+with a `global.json` may require additional SDKs.
 
 Two small adaptations remain instead of additional language-server settings:
 the Nix-provided `Microsoft.CodeAnalysis.LanguageServer` is started directly
@@ -69,7 +69,7 @@ Outside NixOS, the additional Crashdummyy Mason registry allows:
 ```
 
 Install a server version compatible with the plugin. On NixOS, apply the Nix
-configuration before restarting Neovim after a server pin change; the Lua
+configuration before restarting Neovim after a server update; the Lua
 files are linked directly, but package upgrades require a rebuild.
 
 Python configuration looks for `venv`, `.venv`, and `.virtualenv`: Pyright uses

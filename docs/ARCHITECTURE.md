@@ -42,12 +42,12 @@ files. AeroSpace is macOS-only. Both Stow and Home Manager link Vim's
 
 ## Nix flake
 
-The inputs are `nixpkgs` (NixOS 26.05), `home-manager` (release-26.05),
+The inputs are `nixpkgs` (NixOS 26.11), `home-manager` (release-26.11),
 `nixos-wsl`, `claude-code-nix`, `herdr`, and a commit-pinned
 `nixpkgs-azure-cli`. `flake.lock` records the resolved revisions.
 
 `mkSystem` builds each x86_64 host from the host's modules,
-`systems/common.nix`, the Claude Code, Copilot CLI, Roslyn, and Azure CLI
+`systems/common.nix`, the Claude Code, Copilot CLI, and Azure CLI
 overlays, and the host's Home Manager configuration. The username is defined once as `user`
 in `flake.nix` and passed to the NixOS modules as the `user` argument. Home
 Manager uses `useGlobalPkgs = true`, so it receives those same overlaid
@@ -88,7 +88,7 @@ checkout; the native output does not create it.
 | `wezterm.nix` | WezTerm symlink; imported only by the native home |
 | `languages.nix` | Go, Rust, .NET 10, Protobuf, Python, Node.js toolchains |
 
-Both NixOS homes use .NET SDK 10 (10.0.401 in the current lockfile) from the
+Both NixOS homes use .NET SDK 10 (10.0.404 in the current lockfile) from the
 shared `languages.nix` module, replacing .NET 8.
 
 The WSL home adds PowerShell and sets `systemd.user.startServices = "suggest"`

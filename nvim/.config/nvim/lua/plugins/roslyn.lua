@@ -17,7 +17,7 @@ return {
         },
       }
 
-      -- Nix packages the server, not the thin client that accepts --daemon-mode.
+      -- Start the server directly; --daemon-mode is a thin-client option.
       local exe = vim.fn.exepath("Microsoft.CodeAnalysis.LanguageServer")
       if exe ~= "" then
         config.cmd = { exe, "--stdio" }
