@@ -14,6 +14,7 @@
     jq
     tree
     grpcurl
+    openssl
     fastfetch
 
     # Build tools
