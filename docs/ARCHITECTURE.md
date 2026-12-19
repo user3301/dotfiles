@@ -43,12 +43,12 @@ files. AeroSpace is macOS-only. Both Stow and Home Manager link Vim's
 ## Nix flake
 
 The inputs are `nixpkgs` (NixOS 26.11), `home-manager` (release-26.11),
-`nixos-wsl`, `claude-code-nix`, `herdr`, and a commit-pinned
-`nixpkgs-azure-cli`. `flake.lock` records the resolved revisions.
+`nixos-wsl`, `claude-code-nix`, and `herdr`. `flake.lock` records the resolved
+revisions.
 
 `mkSystem` builds each x86_64 host from the host's modules,
-`systems/common.nix`, the Claude Code, Copilot CLI, and Azure CLI
-overlays, and the host's Home Manager configuration. The username is defined once as `user`
+`systems/common.nix`, the Claude Code overlay, and the host's
+Home Manager configuration. The username is defined once as `user`
 in `flake.nix` and passed to the NixOS modules as the `user` argument. Home
 Manager uses `useGlobalPkgs = true`, so it receives those same overlaid
 packages; `useUserPackages = true` installs home packages through the NixOS
@@ -98,6 +98,11 @@ The native home adds WezTerm and its config link. Neovim, Git, wget, and curl
 not repeated in Home Manager. NixOS enables Zsh system-wide; the shell module
 links the hand-written startup files rather than generating them with Home
 Manager's shell programs, so shell environment variables live in those files.
+
+Zsh loads `.zshenv` and its optional `.zshenv.local` override once during
+startup; `.zshrc` does not source them again. The default editor is set before
+the local override, while interactive aliases are defined in `.zshrc` after
+Oh My Zsh so its aliases do not replace the eza defaults.
 
 Fastfetch keeps the auto-detected logo beside the system information. Its WM
 module shows the window manager name, protocol, and any detected plugin, but

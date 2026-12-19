@@ -71,12 +71,8 @@ configuration, and no ARM host.
 
 ## Package pins
 
-- `nixpkgs-azure-cli` is a commit-pinned nixpkgs that deliberately does **not**
-  follow `nixpkgs`. Don't add `inputs.nixpkgs.follows` to it.
-- `copilotOverlay` overrides `github-copilot-cli`. A version bump must update
-  the version **and both** platform hashes (`x86_64-linux` and
-  `aarch64-linux`).
-- Every other input follows `nixpkgs`. Do the same for new inputs.
+- Inputs with a `nixpkgs` dependency follow the main `nixpkgs` input. Do the
+  same for new inputs.
 - Add new package overrides as overlays in `mkSystem`, so NixOS and Home
   Manager (`useGlobalPkgs = true`) see the same package. Record them in
   `docs/EXAMPLE-VERSION-PINNING.md`.

@@ -1,5 +1,4 @@
 export ZSH="$HOME/.oh-my-zsh"
-export EDITOR="nvim"
 # This is required for asdf (0.16 or later)
 export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
 
@@ -8,6 +7,15 @@ ZSH_THEME="af-magic"
 plugins=(git z colored-man-pages asdf vi-mode)
 
 source $ZSH/oh-my-zsh.sh
+
+# General aliases
+alias v="nvim"
+
+# eza as default lister (overrides oh-my-zsh's ls/ll/la aliases)
+alias ls='eza --group-directories-first --icons=auto'
+alias ll='eza -l  --group-directories-first --icons=auto --git'
+alias la='eza -la --group-directories-first --icons=auto --git'
+alias lt='eza --tree --level=2 --icons=auto'
 
 # Vi-mode cursor: block for normal mode, beam for insert mode
 function zle-keymap-select {
@@ -23,9 +31,6 @@ function zle-line-init {
   echo -ne '\e[6 q'
 }
 zle -N zle-line-init
-
-ENVFILE="$HOME/.zshenv"
-[[ -s $ENVFILE ]] && source "$ENVFILE"
 
 command -v mcfly &> /dev/null && eval "$(mcfly init zsh)"
 

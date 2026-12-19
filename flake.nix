@@ -26,11 +26,6 @@
       url = "github:nix-community/NixOS-WSL";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # Pinned nixpkgs providing azure-cli 2.77.0 (nixpkgs went 2.75.0 -> 2.77.0
-    # directly; 2.76.0 was never packaged). Deliberately not following the
-    # main nixpkgs input, since the whole point is to freeze this one package.
-    nixpkgs-azure-cli.url = "github:nixos/nixpkgs/286615174c6bd765907ef9975d0acdc799c7bf7e";
   };
 
   outputs =
@@ -53,51 +48,6 @@
 
       claudeOverlay = inputs.claude-code-nix.overlays.default;
 
-      # Keep a newer Copilot CLI with the webview libraries nixpkgs treats as optional.
-      copilotOverlay = final: prev: {
-        github-copilot-cli = prev.github-copilot-cli.overrideAttrs (
-          finalAttrs: oldAttrs:
-          let
-            platform =
-              {
-                "x86_64-linux" = "linux-x64";
-                "aarch64-linux" = "linux-arm64";
-              }
-              .${prev.stdenv.hostPlatform.system};
-          in
-          {
-            version = "1.0.110";
-            buildInputs = oldAttrs.buildInputs ++ [
-              final.webkitgtk_4_1
-              final.gtk3
-              final.cairo
-              final.gdk-pixbuf
-              final.libsoup_3
-              final.wayland
-              final.dbus
-              final.xdotool
-            ];
-            src = final.fetchurl {
-              url = "https://github.com/github/copilot-cli/releases/download/v${finalAttrs.version}/github-copilot-${finalAttrs.version}-${platform}.tgz";
-              hash =
-                {
-                  "x86_64-linux" = "sha256-Xc/U6+s+LLMuTv/hPmQUc0jIYAXECFbYE2ZamhVRHpw=";
-                  "aarch64-linux" = "sha256-DrRp9tyIcuQRORaVfdaRR0ktDcwFROyyuvzoLCK/8O8=";
-                }
-                .${prev.stdenv.hostPlatform.system};
-            };
-          }
-        );
-      };
-
-      # azure-cli 2.77.0 (see nixpkgs-azure-cli input above) instead of
-      # whatever version the main nixpkgs channel currently carries.
-      azureCliOverlay = final: _prev: {
-        inherit (import inputs.nixpkgs-azure-cli { inherit (final.stdenv.hostPlatform) system; })
-          azure-cli
-          ;
-      };
-
       # Build an x86_64 NixOS host from the shared system settings, the host's
       # own modules, the package overlays, and the host's Home Manager config
       mkSystem =
@@ -108,11 +58,7 @@
             ./systems/common.nix
             home-manager.nixosModules.home-manager
             {
-              nixpkgs.overlays = [
-                claudeOverlay
-                copilotOverlay
-                azureCliOverlay
-              ];
+              nixpkgs.overlays = [ claudeOverlay ];
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;

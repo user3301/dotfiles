@@ -71,9 +71,9 @@ sudo nixos-rebuild switch --flake .#nixos-wsl
 ```
 
 Review and commit `flake.lock` alongside intentional input changes. Updating
-the lockfile alone does not activate packages. The Azure CLI revision and
-Copilot CLI version/hash override require deliberate edits; see
-[version pinning](EXAMPLE-VERSION-PINNING.md).
+the lockfile alone does not activate packages. Azure CLI and Copilot CLI follow
+the main `nixpkgs` revision. See
+[version pinning](EXAMPLE-VERSION-PINNING.md) for package-source details.
 
 `make update` updates inputs; `make upgrade` updates and rebuilds WSL.
 `make outdated` previews an update without changing `flake.lock`: it builds the
