@@ -9,6 +9,7 @@
 
       # Completions for the bash fallback (programs.bash is off, see below)
       bash-completion
+      powershell
 
       # Shell integrations wired up in zsh/.zshrc and bash/.bashrc
       mcfly

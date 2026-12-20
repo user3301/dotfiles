@@ -3,7 +3,7 @@
 | Platform | Managed by this repository | Not managed |
 | --- | --- | --- |
 | NixOS WSL2 | System, integrated Home Manager, packages, mutable config links, bootstrap checkout | Windows terminal setup |
-| Native NixOS | System, integrated Home Manager, packages, mutable config links | Automatic hardware discovery or disk installation |
+| Native NixOS | Noctalia Greeter, Niri/Noctalia desktop, installed hardware layout, shared toolchain and Home Manager links | Automatic login or disk installation |
 | macOS | Brewfile package installation and GNU Stow links | Nix configuration or macOS system preferences |
 | Arch Linux | Root pacman package list and GNU Stow links | Nix configuration or system services |
 
@@ -17,18 +17,19 @@ Application files remain Stow-compatible. NixOS links them with Home Manager's
 `mkOutOfStoreSymlink`; macOS and Arch link them with Stow. NixOS expects the
 checkout at `/home/user3301/dotfiles`.
 
-The nine Home Manager modules cover common settings, shells, development
-tools, Git, Neovim, Helix, terminal tools, WezTerm, and language toolchains. They are
-used only by the NixOS homes. Native package manifests are independent and
-smaller; installing one does not reproduce the entire NixOS environment.
+Both NixOS hosts use the same Home Manager modules for shells, development
+tools, Git, Neovim, Helix, terminal tools and language toolchains. They also
+share Docker, Compose and nix-ld. Use `make setup-native-nixos` to bootstrap or
+rebuild the installed machine. The macOS and Arch package manifests are
+independent and do not reproduce the entire NixOS environment.
 
 Nix package sources are locked in `flake.lock`. Mutable config files,
 Homebrew/pacman packages, Neovim plugin installation, Herdr plugins, and secrets
 are not made reproducible by that lockfile.
 
-CI already runs GitHub Actions linting, four Nix flake quality checks, and WSL
-configuration evaluation. It does not deploy machines or install native
-macOS/Arch packages.
+CI runs GitHub Actions linting, four Nix flake quality checks, and evaluation
+of the native, WSL and WSL bootstrap configurations. It does not deploy
+machines or install native macOS/Arch packages.
 
 ## Documentation map
 

@@ -1,7 +1,7 @@
 { config, pkgs, ... }:
 
 {
-  # Git tools. git is a system package (systems/common.nix); gh comes from programs.gh.
+  # Git is a system package; gh comes from programs.gh.
   home.packages = with pkgs; [
     lazygit
     delta # syntax-highlighting pager for git diffs

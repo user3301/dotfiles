@@ -1,8 +1,7 @@
 { config, pkgs, ... }:
 
 {
-  # Neovim's language servers, formatters and tools. Neovim itself is a system
-  # package (systems/common.nix); ripgrep, fd and gcc come from dev-tools.nix.
+  # Neovim is a system package; ripgrep, fd and gcc come from dev-tools.nix.
   home.packages = with pkgs; [
     # LSP servers
     lua-language-server

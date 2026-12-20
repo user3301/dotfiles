@@ -33,7 +33,6 @@
       self,
       nixpkgs,
       home-manager,
-      nixos-wsl,
       ...
     }@inputs:
     let
@@ -48,77 +47,33 @@
 
       claudeOverlay = inputs.claude-code-nix.overlays.default;
 
-      # Build an x86_64 NixOS host from the shared system settings, the host's
-      # own modules, the package overlays, and the host's Home Manager config
       mkSystem =
-        { modules, home }:
+        host:
         nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
-          modules = modules ++ [
-            ./systems/common.nix
+          specialArgs = { inherit inputs user; };
+          modules = [
+            host
+            ./modules/nixos/common.nix
+            ./modules/nixos/development.nix
             home-manager.nixosModules.home-manager
             {
               nixpkgs.overlays = [ claudeOverlay ];
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
-                users.${user} = home;
+                users.${user} = ./home;
                 extraSpecialArgs = { inherit inputs; };
               };
             }
           ];
-          specialArgs = { inherit inputs user; };
         };
-
-      wslModules = [
-        nixos-wsl.nixosModules.wsl
-        ./systems/wsl/configuration.nix
-      ];
-
     in
     {
-      # NixOS Configurations
       nixosConfigurations = {
-        # One-time installer that clones the mutable dotfiles checkout before
-        # Home Manager activates the same configuration as nixos-wsl.
-        nixos-wsl-bootstrap = mkSystem {
-          home = ./home/nixos-wsl.nix;
-          modules = wslModules ++ [
-            (
-              { pkgs, ... }:
-              {
-                system.activationScripts.bootstrapDotfiles = {
-                  deps = [ "users" ];
-                  text = ''
-                    target=/home/${user}/dotfiles
-                    if [[ ! -e "$target" ]]; then
-                      echo "cloning dotfiles into $target..."
-                      ${pkgs.coreutils}/bin/install -d -o ${user} -g users /home/${user}
-                      ${pkgs.util-linux}/bin/runuser -u ${user} -- \
-                        ${pkgs.git}/bin/git clone \
-                          https://github.com/user3301/dotfiles.git "$target"
-                    elif [[ ! -d "$target/.git" ]]; then
-                      echo "error: $target exists but is not a Git checkout" >&2
-                      exit 1
-                    fi
-                  '';
-                };
-              }
-            )
-          ];
-        };
-
-        # NixOS WSL2 Configuration
-        nixos-wsl = mkSystem {
-          home = ./home/nixos-wsl.nix;
-          modules = wslModules;
-        };
-
-        # Native NixOS Configuration
-        nixos-native = mkSystem {
-          home = ./home/nixos-native.nix;
-          modules = [ ./systems/native/configuration.nix ];
-        };
+        nixos-native = mkSystem ./hosts/nixos-native/configuration.nix;
+        nixos-wsl = mkSystem ./hosts/nixos-wsl/configuration.nix;
+        nixos-wsl-bootstrap = mkSystem ./hosts/nixos-wsl/bootstrap.nix;
       };
 
       packages.x86_64-linux.bootstrap-wsl =

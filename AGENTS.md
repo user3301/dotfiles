@@ -23,11 +23,10 @@ configuration, and no ARM host.
 | Path | What goes there |
 | --- | --- |
 | `flake.nix` | Inputs, the `user` name, overlays and package pins, `mkSystem`, checks, dev shell |
-| `systems/common.nix` | NixOS settings shared by both hosts (Nix, user, zsh, base packages) |
-| `systems/wsl/`, `systems/native/` | Host-specific NixOS settings |
+| `hosts/nixos-native/`, `hosts/nixos-wsl/` | Host-specific settings and state versions; hardware and bootstrap stay with their host |
+| `modules/nixos/` | Shared system settings, user, Zsh, base packages, Docker and nix-ld |
+| `home/default.nix` | Imports the shared Home Manager modules and defines the `config.lib.dotfiles.link` helper |
 | `home/modules/*.nix` | Home Manager packages and config links, one topic per module |
-| `home/modules/common.nix` | Imports the shared modules and defines the `config.lib.dotfiles.link` helper |
-| `home/nixos-wsl.nix`, `home/nixos-native.nix` | Each host's extra imports and host-only packages |
 | `<app>/.config/<app>/` | The application's real config files (Stow package layout) |
 | `bash/`, `zsh/` | Shell startup files, linked directly into `$HOME` |
 | `docs/` | User documentation describing the current setup |
@@ -111,15 +110,15 @@ configuration, and no ARM host.
 These commands mirror CI (`.github/workflows/ci.yml`) and need no `sudo`:
 
 ```sh
-nix fmt <changed .nix files>
+nix fmt -- <changed .nix files>
 nix build --no-link \
   .#checks.x86_64-linux.nix-quality \
   .#checks.x86_64-linux.lua-format \
   .#checks.x86_64-linux.zsh-syntax \
   .#checks.x86_64-linux.bash-syntax
-nix eval --raw '.#nixosConfigurations.nixos-wsl.config.system.build.toplevel.drvPath'
-# CI doesn't evaluate the native host. Do it when you touch shared or native modules:
-nix eval --raw '.#nixosConfigurations.nixos-native.config.system.build.toplevel.drvPath'
+for host in nixos-wsl nixos-wsl-bootstrap nixos-native; do
+  nix eval ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath"
+done
 ```
 
 Check the output for `evaluation warning:` lines as well as the exit code.

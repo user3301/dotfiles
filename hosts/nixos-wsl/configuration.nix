@@ -1,6 +1,13 @@
-{ pkgs, user, ... }:
+{
+  inputs,
+  pkgs,
+  user,
+  ...
+}:
 
 {
+  imports = [ inputs.nixos-wsl.nixosModules.wsl ];
+
   wsl = {
     enable = true;
     defaultUser = user;
@@ -15,23 +22,15 @@
     extraBin = [ { src = "${pkgs.coreutils}/bin/uname"; } ];
   };
 
-  # System configuration
-  system.stateVersion = "25.05"; # Compatibility defaults, not the package release
+  system.stateVersion = "25.05";
 
-  # Docker access for the user (wheel and the rest come from systems/common.nix)
-  users.users.${user}.extraGroups = [ "docker" ];
+  home-manager.users.${user} = {
+    home.stateVersion = "25.05";
+    # Bootstrap can activate before the first WSL user session exists.
+    systemd.user.startServices = "suggest";
+  };
 
-  # Enable nix-ld for VS Code Remote and other dynamically linked executables
-  programs.nix-ld.enable = true;
-
-  # System packages on top of systems/common.nix
-  environment.systemPackages = [ pkgs.docker-compose ];
-
-  # Docker configuration for WSL2
   virtualisation.docker = {
-    enable = true;
-
-    # WSL2-specific Docker daemon configuration
     daemon.settings = {
       # Use iptables for better WSL2 compatibility
       iptables = true;

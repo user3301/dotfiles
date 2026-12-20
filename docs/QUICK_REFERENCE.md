@@ -61,12 +61,22 @@ For an existing checkout, `make setup-wsl-nixos` stages the configuration with
 
 ## Native NixOS
 
-Replace the VirtualBox hardware import before deploying to another machine.
+Only for the [installed machine](DEPLOYMENT.md#native-nixos) with separate
+`/boot` and `/efi`. The target activates the system and Home Manager. When
+replacing the TTY1 login, [stage the first change for reboot](DEPLOYMENT.md#native-nixos).
 
 ```sh
-sudo nixos-rebuild build --flake .#nixos-native
-sudo nixos-rebuild switch --flake .#nixos-native
+# Native rebuilds (make switch is WSL-only)
+make setup-native-nixos
+
+# If Git and Make are not installed yet
+nix-shell -p git gnumake --run 'make setup-native-nixos'
 ```
+
+Sign in at [Noctalia Greeter](DEPLOYMENT.md#starting-the-desktop) to start
+Niri and Noctalia automatically.
+**Super+T** opens a terminal, **Super+Space** opens the launcher and
+**Super+Shift+E** returns to the greeter.
 
 ## Nix maintenance
 
@@ -98,11 +108,12 @@ flake output.
 | --- | --- |
 | Nix inputs, overlays, outputs, checks | `flake.nix` |
 | NixOS username | `user` in `flake.nix` |
-| Shared system settings/user/base packages | `systems/common.nix` |
-| WSL system services | `systems/wsl/configuration.nix` |
-| Native hardware import/desktop/services | `systems/native/configuration.nix` |
-| NixOS host-only user packages | `home/nixos-wsl.nix`, `home/nixos-native.nix` |
-| Shared NixOS user packages | `home/modules/` (imported by `common.nix`) |
+| Shared system settings/user/base packages | `modules/nixos/common.nix` |
+| Shared Docker, Compose and nix-ld | `modules/nixos/development.nix` |
+| WSL settings and bootstrap | `hosts/nixos-wsl/configuration.nix`, `hosts/nixos-wsl/bootstrap.nix` |
+| Native boot, networking and hardware | `hosts/nixos-native/configuration.nix`, `hosts/nixos-native/hardware-configuration.nix` |
+| Native desktop and keyboard shortcuts | `hosts/nixos-native/desktop.nix`, `niri/.config/niri/config.kdl` |
+| Shared NixOS user packages | Modules imported by `home/default.nix` |
 | Application settings | Respective Stow package |
 | Local Git identity/signing | `git/.config/git/config.local` (ignored) |
 | Local Zsh settings | `zsh/.zshenv.local` (ignored) |

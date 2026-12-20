@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   quality:
-    name: Quality and WSL evaluation
+    name: Quality and NixOS evaluation
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -41,5 +41,8 @@ jobs:
             .#checks.x86_64-linux.zsh-syntax \
             .#checks.x86_64-linux.bash-syntax
 
-      - name: Evaluate WSL configuration
-        run: nix eval --raw '.#nixosConfigurations.nixos-wsl.config.system.build.toplevel.drvPath'
+      - name: Evaluate NixOS configurations
+        run: |
+          for host in nixos-wsl nixos-wsl-bootstrap nixos-native; do
+            nix eval ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath"
+          done
