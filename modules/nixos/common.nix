@@ -1,9 +1,6 @@
 { pkgs, user, ... }:
 
 {
-  # Settings shared by every NixOS host
-
-  # Nix settings
   nix = {
     settings = {
       experimental-features = [

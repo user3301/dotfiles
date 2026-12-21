@@ -1,0 +1,70 @@
+{
+  inputs,
+  pkgs,
+  user,
+  ...
+}:
+
+{
+  imports = [ inputs.luciole.nixosModules.default ];
+
+  programs = {
+    firefox.enable = true;
+    luciole.enable = true;
+    niri.enable = true;
+    noctalia = {
+      enable = true;
+      recommendedServices.enable = true;
+    };
+  };
+
+  i18n.inputMethod = {
+    enable = true;
+    type = "fcitx5";
+    fcitx5 = {
+      waylandFrontend = true;
+      addons = [ pkgs.qt6Packages.fcitx5-chinese-addons ];
+      settings.inputMethod = {
+        GroupOrder."0" = "Default";
+        "Groups/0" = {
+          Name = "Default";
+          "Default Layout" = "us";
+          DefaultIM = "pinyin";
+        };
+        "Groups/0/Items/0".Name = "keyboard-us";
+        "Groups/0/Items/1".Name = "pinyin";
+      };
+    };
+  };
+
+  services.gvfs.enable = true; # Trash and remote folders in Luciole
+
+  services.displayManager.noctalia-greeter = {
+    enable = true;
+    cursorTheme.package = pkgs.adwaita-icon-theme;
+    settings = {
+      user.default = user;
+      session.default = "Niri";
+      appearance.hide_logo = true;
+      clock = {
+        time_font_size = 56;
+        date_format = "%A, %d %B";
+      };
+    };
+  };
+
+  security.rtkit.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    adwaita-icon-theme
+    alacritty
+    xwayland-satellite
+    wl-clipboard
+  ];
+
+  home-manager.users.${user}.imports = [ ../../home/modules/niri.nix ];
+
+  # Niri falls back to /etc when the live ~/dotfiles checkout lacks the config
+  # (for example, when first deploying from a separate worktree).
+  environment.etc."niri/config.kdl".source = ../../niri/.config/niri/config.kdl;
+}

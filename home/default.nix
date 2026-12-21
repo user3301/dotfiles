@@ -1,15 +1,14 @@
 { config, pkgs, ... }:
 
 {
-  # Common configuration shared by the NixOS homes
   imports = [
-    ./shell.nix
-    ./dev-tools.nix
-    ./git.nix
-    ./neovim.nix
-    ./helix.nix
-    ./terminal.nix
-    ./languages.nix
+    ./modules/shell.nix
+    ./modules/dev-tools.nix
+    ./modules/git.nix
+    ./modules/neovim.nix
+    ./modules/helix.nix
+    ./modules/terminal.nix
+    ./modules/languages.nix
   ];
 
   # Link a path in the mutable dotfiles checkout, so edits apply without a
@@ -26,7 +25,7 @@
   # No home.sessionVariables: Home Manager's shell modules are off, so zsh never
   # reads them. Shell environment variables go in the zsh/bash startup files.
 
-  # Archive tools. wget and curl are system packages (systems/common.nix).
+  # Archive tools. wget and curl are system packages.
   home.packages = with pkgs; [
     zip
     unzip

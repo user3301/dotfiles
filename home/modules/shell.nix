@@ -1,19 +1,30 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   home = {
-    packages = with pkgs; [
-      # Install oh-my-zsh package (not managed by Home Manager's programs.zsh.oh-my-zsh)
-      # This allows your .zshrc to have full control
-      oh-my-zsh
+    packages =
+      with pkgs;
+      lib.mkMerge [
+        [
+          # Install oh-my-zsh package (not managed by Home Manager's programs.zsh.oh-my-zsh)
+          # This allows your .zshrc to have full control
+          oh-my-zsh
 
-      # Completions for the bash fallback (programs.bash is off, see below)
-      bash-completion
+          # Completions for the bash fallback (programs.bash is off, see below)
+          bash-completion
 
-      # Shell integrations wired up in zsh/.zshrc and bash/.bashrc
-      mcfly
-      zoxide
-    ];
+          # Shell integrations wired up in zsh/.zshrc and bash/.bashrc
+          mcfly
+          zoxide
+        ]
+        # PowerShell was last in the WSL profile; moving it changes the store path.
+        (lib.mkAfter [ powershell ])
+      ];
 
     file = {
       # Install oh-my-zsh to the expected location

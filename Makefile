@@ -10,6 +10,7 @@ help:
 	@echo "  make setup-mac            - Install Brewfile packages and Stow dotfiles + AeroSpace"
 	@echo "  make setup-arch           - Install pacman list and Stow dotfiles"
 	@echo "  make stow                 - Symlink STOW_PACKAGES into your home directory"
+	@echo "  make setup-native-nixos   - Bootstrap or rebuild this native NixOS host (sudo)"
 	@echo "  make setup-wsl-nixos      - Stage NixOS WSL2 from an existing checkout (sudo)"
 	@echo ""
 	@echo "NixOS WSL2 Commands:"
@@ -80,14 +81,25 @@ setup-arch: install-arch-packages
 	$(MAKE) stow
 	@echo "Pacman packages installed and Arch Linux dotfiles linked."
 
+.PHONY: setup-native-nixos
+setup-native-nixos:
+	@test -f "$$HOME/dotfiles/flake.nix" || { echo "Home Manager needs the checkout at ~/dotfiles" >&2; exit 1; }
+	@for dir in /home /boot /efi; do \
+		mountpoint -q "$$dir" || { echo "Expected a separate mount at $$dir on this host" >&2; exit 1; }; \
+	done
+	NIX_CONFIG='extra-experimental-features = nix-command flakes' \
+		nixos-rebuild switch --flake .#nixos-native --sudo
+	@echo "After first setup, log out and back in for Zsh and Docker group access."
+	@echo "Sign in at Noctalia Greeter to start Niri and Noctalia."
+
 .PHONY: setup-wsl-nixos
 setup-wsl-nixos:
 	@echo "Setting up NixOS configuration for WSL2..."
 	@DOTFILES_DIR=$$(pwd); \
 	echo "Creating /etc/nixos directory..."; \
 	sudo mkdir -p /etc/nixos; \
-	echo "Creating symbolic link to $$DOTFILES_DIR/systems/wsl/configuration.nix"; \
-	sudo ln -sf $$DOTFILES_DIR/systems/wsl/configuration.nix /etc/nixos/configuration.nix; \
+	echo "Creating symbolic link to $$DOTFILES_DIR/hosts/nixos-wsl/configuration.nix"; \
+	sudo ln -sf "$$DOTFILES_DIR/hosts/nixos-wsl/configuration.nix" /etc/nixos/configuration.nix; \
 	echo ""; \
 	echo "Building NixOS configuration (staging for next boot)..."; \
 	sudo nixos-rebuild boot --flake .#nixos-wsl; \

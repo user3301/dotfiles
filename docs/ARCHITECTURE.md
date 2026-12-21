@@ -7,7 +7,7 @@ Application configuration is shared; package management is not.
 ```text
 NixOS WSL2 / native                   macOS / Arch Linux
   flake.nix                            Brewfile / pacman-packages.txt
-    systems/ + home/                     native package installation
+    hosts/ + modules/nixos/ + home/       native package installation
       Home Manager symlinks              GNU Stow symlinks
                 \                        /
                  shared application files
@@ -22,20 +22,24 @@ set or exact versions as NixOS.
 | Path | Responsibility |
 | --- | --- |
 | `flake.nix`, `flake.lock` | NixOS outputs, pinned inputs, overlays, checks, development shells |
-| `systems/common.nix` | Settings shared by both hosts: Nix, garbage collection, user, Zsh, base packages |
-| `systems/wsl/configuration.nix` | WSL integration, Docker, nix-ld, `/bin` extras for VS Code |
-| `systems/native/configuration.nix` | Native boot, networking, X11/Qtile/LightDM, SSH |
-| `systems/hardware/hardware-vb.nix` | Currently imported VirtualBox hardware and filesystem config |
-| `home/nixos-wsl.nix`, `home/nixos-native.nix` | Host-only module imports, packages, and state version |
+| `hosts/nixos-native/configuration.nix` | Native systemd-boot, NetworkManager, Bluetooth and state versions |
+| `hosts/nixos-native/hardware-configuration.nix` | Kernel modules, filesystem UUIDs and CPU settings for this machine |
+| `hosts/nixos-native/desktop.nix` | Noctalia Greeter, Niri session, desktop tools and native-only home import |
+| `hosts/nixos-wsl/configuration.nix` | WSL integration, `/bin` extras for VS Code, Docker tuning and pruning, state versions |
+| `hosts/nixos-wsl/bootstrap.nix` | WSL configuration plus one-time checkout creation |
+| `modules/nixos/common.nix` | Shared Nix settings, garbage collection, user, Zsh, base packages |
+| `modules/nixos/development.nix` | Docker, Compose, `docker` group membership, nix-ld |
+| `home/default.nix` | Shared Home Manager entry point and live link helper |
 | `home/modules/` | Shared NixOS user packages and links |
 | `scripts/bootstrap-nixos-wsl.sh` | One-time NixOS-WSL bootstrap app |
 | `Brewfile`, `pacman-packages.txt` | Native macOS and Arch package lists |
-| `Makefile` | Native package/Stow helpers and NixOS WSL maintenance commands |
-| `.github/workflows/ci.yml` | Quality checks and WSL evaluation |
+| `Makefile` | Package/Stow helpers, native NixOS setup and WSL maintenance commands |
+| `.github/workflows/ci.yml` | Quality checks and evaluation of all NixOS configurations |
 | Application directories | Stow-compatible, editable configuration |
 
 Stow packages are `aerospace`, `bash`, `fastfetch`, `git`, `helix`, `herdr`, `lazygit`,
-`nvim`, `vim`, `wezterm`, `yazi`, and `zsh`. Most use
+`niri`, `nvim`, `vim`, `wezterm`, `yazi`, and `zsh`. The `niri` config is
+native NixOS-only and is not in the default Stow selection. Most packages use
 `<package>/.config/<application>/`; Bash and Zsh contain home-directory startup
 files. AeroSpace is macOS-only. Both Stow and Home Manager link Vim's
 `vim/.vimrc` to `~/.vimrc`.
@@ -43,12 +47,12 @@ files. AeroSpace is macOS-only. Both Stow and Home Manager link Vim's
 ## Nix flake
 
 The inputs are `nixpkgs` (NixOS 26.11), `home-manager` (release-26.11),
-`nixos-wsl`, `claude-code-nix`, and `herdr`. `flake.lock` records the resolved
-revisions.
+`nixos-wsl`, `claude-code-nix`, `herdr`, and `luciole`. `flake.lock` records
+the resolved revisions.
 
-`mkSystem` builds each x86_64 host from the host's modules,
-`systems/common.nix`, the Claude Code overlay, and the host's
-Home Manager configuration. The username is defined once as `user`
+`mkSystem` combines one host module with the shared `modules/nixos/` modules,
+the Claude Code overlay, and the same `home/default.nix` on both hosts.
+The username is defined once as `user`
 in `flake.nix` and passed to the NixOS modules as the `user` argument. Home
 Manager uses `useGlobalPkgs = true`, so it receives those same overlaid
 packages; `useUserPackages = true` installs home packages through the NixOS
@@ -59,7 +63,7 @@ See [version pinning](EXAMPLE-VERSION-PINNING.md) for the package exceptions.
 | --- | --- |
 | `nixosConfigurations.nixos-wsl` | x86_64 WSL system and home |
 | `nixosConfigurations.nixos-wsl-bootstrap` | Same WSL configuration plus activation-time checkout creation |
-| `nixosConfigurations.nixos-native` | x86_64 native system and home |
+| `nixosConfigurations.nixos-native` | x86_64 system and home with graphical login to Niri and Noctalia |
 | `packages.x86_64-linux.bootstrap-wsl` | Packaged bootstrap shell script |
 | `apps.x86_64-linux.bootstrap-wsl` | Runnable bootstrap entry point |
 | `checks.<system>` | Nix quality, Lua format, Zsh syntax, Bash syntax |
@@ -78,26 +82,44 @@ checkout; the native output does not create it.
 
 | Module | What it manages |
 | --- | --- |
-| `common.nix` | Imports the shared modules below, `config.lib.dotfiles.link` helper, XDG, Home Manager CLI, archive tools |
-| `shell.nix` | Oh My Zsh, Bash completion, McFly, zoxide, Bash/Zsh startup symlinks |
+| `home/default.nix` | Imports the modules below, `config.lib.dotfiles.link` helper, XDG, Home Manager CLI, archive tools |
+| `shell.nix` | Oh My Zsh, Bash completion, PowerShell, McFly, zoxide, Bash/Zsh startup symlinks |
 | `dev-tools.nix` | CLI/build tools (incl. Vim, ripgrep, fd, OpenSSL, gcc), Vim config link, Kubernetes/Azure tools, nix-tree, Claude Code, Copilot CLI, devcontainer |
 | `git.nix` | gh (via `programs.gh`, SSH protocol), Lazygit, delta, GnuPG and GPG agent, Git/Lazygit symlinks |
 | `neovim.nix` | Language servers, formatters, Tree-sitter, inotify-tools, Neovim symlink |
 | `helix.nix` | Helix (`hx`), csharp-ls, PowerShell Editor Services, Helix symlink; reuses gopls and rust-analyzer |
 | `terminal.nix` | Herdr, Yazi, Herdr/Yazi/Fastfetch symlinks |
-| `wezterm.nix` | WezTerm symlink; imported only by the native home |
 | `languages.nix` | Go, Rust, .NET 10, Protobuf, Python, Node.js toolchains |
+| `niri.nix` | Native only: links `niri/.config/niri` and runs `niri-auto-width.service` with the Niri session |
 
 Both NixOS homes use .NET SDK 10 (10.0.404 in the current lockfile) from the
 shared `languages.nix` module, replacing .NET 8.
 
-The WSL home adds PowerShell and sets `systemd.user.startServices = "suggest"`
-so activation does not try to start user services before a normal WSL login.
-The native home adds WezTerm and its config link. Neovim, Git, wget, and curl
-(plus Docker Compose on WSL and Firefox on native) are system packages and are
-not repeated in Home Manager. NixOS enables Zsh system-wide; the shell module
-links the hand-written startup files rather than generating them with Home
-Manager's shell programs, so shell environment variables live in those files.
+The WSL host sets `systemd.user.startServices = "suggest"` so activation does
+not try to start user services before a normal WSL login. The native host
+does not import NixOS-WSL or its bootstrap script. Neovim, Git, wget, curl and
+Docker Compose are system packages and are not repeated in Home Manager.
+NixOS enables Zsh system-wide; the shell module links the hand-written startup
+files rather than generating them with Home Manager's shell programs.
+
+Keep applications that require a graphical session in
+`hosts/nixos-native/desktop.nix` or its native-only Home Manager imports.
+Neither WSL output imports this module. It enables Firefox and the Luciole
+file manager, with GVfs for Trash and remote folders. It also provides
+Alacritty, the Adwaita cursor theme,
+`xwayland-satellite` and `wl-clipboard` with the default graphics driver.
+
+The Noctalia Greeter module enables `greetd` on TTY1. After
+[sign-in](DEPLOYMENT.md#starting-the-desktop), Niri's Wayland session entry
+runs `niri-session`. Niri launches Noctalia via `spawn-at-startup` in
+`config.kdl`, not a second systemd user service. The same file ships as
+`/etc/niri/config.kdl` for deployments where the live checkout doesn't have
+the Niri config yet.
+
+`scripts/niri-auto-width.py` listens to Niri's event stream and sizes columns
+by window ID without changing focus. It tracks each workspace separately,
+counts a vertical stack as one column and leaves manual resizing alone until
+the columns change.
 
 Zsh loads `.zshenv` and its optional `.zshenv.local` override once during
 startup; `.zshrc` does not source them again. The default editor is set before
@@ -130,7 +152,7 @@ excludes those files. See [deployment](DEPLOYMENT.md#local-settings-and-manual-s
 
 `.github/workflows/ci.yml` runs on pushes to `master`, pull requests, and manual
 dispatch. On Ubuntu it lints GitHub Actions, installs Nix, enables a binary
-cache, builds the four `x86_64-linux` checks, and evaluates the WSL system
+cache, builds the four `x86_64-linux` checks, and evaluates each NixOS system
 derivation:
 
 ```sh
@@ -139,12 +161,14 @@ nix build --no-link \
   .#checks.x86_64-linux.lua-format \
   .#checks.x86_64-linux.zsh-syntax \
   .#checks.x86_64-linux.bash-syntax
-nix eval --raw '.#nixosConfigurations.nixos-wsl.config.system.build.toplevel.drvPath'
+for host in nixos-wsl nixos-wsl-bootstrap nixos-native; do
+  nix eval ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath"
+done
 ```
 
 Nix quality runs nixfmt, statix, and deadnix on Nix files. Lua formatting uses
 StyLua for Neovim and WezTerm. Shell checks parse the Bash and Zsh startup
-files. CI does not build full NixOS systems, evaluate the native host, install
+files. CI does not build full NixOS systems, validate physical hardware, install
 Homebrew/pacman packages, or activate Stow links.
 
 `nix develop` provides deadnix, Git, nil, nixfmt, statix, StyLua, Vim, and Zsh.

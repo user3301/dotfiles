@@ -18,17 +18,20 @@ This creates the `user3301` configuration and clones the mutable checkout into
 `/home/user3301/dotfiles` before Home Manager activation. Restart with
 `wsl --shutdown` from PowerShell and reopen the distribution.
 
-For native NixOS, first clone the checkout and replace the checked-in
-VirtualBox hardware import as described in
-[Native NixOS deployment](DEPLOYMENT.md#native-nixos). Then:
+On the installed native machine, review the [host-specific boot and filesystem
+layout](DEPLOYMENT.md#native-nixos) first. If replacing a TTY1 login, follow
+the instructions there to stage the new greeter for reboot. For normal
+switches the target enables flakes and uses sudo for activation:
 
 ```sh
-sudo nixos-rebuild switch --flake .#nixos-native
+cd ~/dotfiles
+make setup-native-nixos
 ```
 
 Both host configurations are x86_64 and integrate Home Manager. There is no
-separate `home-manager switch --flake` workflow. Most packages and application
-links are defined in `home/modules/`; system settings are under `systems/`.
+separate `home-manager switch --flake` workflow. The native host shares the WSL
+command-line environment. Signing in at Noctalia Greeter
+[starts Niri and Noctalia](DEPLOYMENT.md#starting-the-desktop).
 
 ## Editing and applying changes
 
@@ -39,15 +42,13 @@ cd ~/dotfiles
 make switch
 
 # Native NixOS
-sudo nixos-rebuild switch --flake .#nixos-native
+make setup-native-nixos
 ```
 
-Edit shared user packages in the appropriate `home/modules/*.nix` file, or
-platform packages in `home/nixos-wsl.nix` / `home/nixos-native.nix`. Add new
-shared modules to the imports in `home/modules/common.nix`, or host-only
-modules to that host's home file. Shared system settings live in
-`systems/common.nix`. Git-backed flakes exclude new, untracked files until they
-are added with `git add`.
+Edit shared user packages in `home/modules/*.nix` and add new Home Manager
+modules to the imports in `home/default.nix`. Shared system settings live in
+`modules/nixos/`. Keep platform-specific settings in `hosts/<host>/configuration.nix`.
+Git-backed flakes exclude new, untracked files until they are added with `git add`.
 
 Application configuration is linked to the checkout, so editing Lua, TOML,
 shell, or Git config normally only needs an application reload. Do not Stow
@@ -67,7 +68,7 @@ nix flake update                  # all inputs
 nix flake update nixpkgs home-manager
 
 sudo nixos-rebuild switch --flake .#nixos-wsl
-# Use .#nixos-native for the native host
+# On the native host, use make setup-native-nixos instead
 ```
 
 Review and commit `flake.lock` alongside intentional input changes. Updating

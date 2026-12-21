@@ -183,49 +183,105 @@ For an existing checkout at the expected user path, `make setup-wsl-nixos` is
 the alternate boot-staging workflow. It links the WSL system module into
 `/etc/nixos/configuration.nix` and runs `nixos-rebuild boot --flake .#nixos-wsl`.
 Restart WSL afterward. Continue using explicit `--flake` commands: that module
-alone is not the full configuration.
+alone is not the full configuration. Existing links to `systems/wsl/configuration.nix`
+still work through a forwarding module; there is no need to rerun setup.
 
 ## Native NixOS
 
-This is a configuration for an already installed x86_64 NixOS system, not a disk
-installer. It currently imports `systems/hardware/hardware-vb.nix`, which
-contains VirtualBox-specific modules and filesystem UUIDs. **Replace that
-hardware import before deploying to another machine.**
+`nixos-native` targets the installed x86_64 machine named `nixos`. It uses
+NetworkManager and boots to Noctalia Greeter. The SSH server is disabled.
+The systemd-boot layout has the EFI system partition at `/efi`, a separate
+XBOOTLDR partition at `/boot`, and separate ext4 filesystems for `/` and `/home`.
+**The UUIDs in `hosts/nixos-native/hardware-configuration.nix` are specific to
+this machine.** This is not a disk installer or a generic hardware profile.
 
-If Git is unavailable, obtain it temporarily with `nix-shell -p git`. Clone as
-the intended user into `/home/user3301/dotfiles`, then:
+Bluetooth powers on at boot. Run `bluetoothctl list` to see the controllers.
+
+Keep the checkout at `/home/user3301/dotfiles`. When replacing a console login
+on TTY1, stage the change for the next boot to avoid interrupting that session.
+Run this in an interactive terminal from the checkout or worktree, then reboot:
+
+```sh
+NIX_CONFIG='extra-experimental-features = nix-command flakes' \
+  nixos-rebuild boot --flake .#nixos-native --sudo
+```
+
+For normal rebuilds, run as `user3301`:
 
 ```sh
 cd ~/dotfiles
-sudo nixos-generate-config --show-hardware-config > systems/native/hardware-configuration.nix
+make setup-native-nixos
 ```
 
-Change the `imports` entry in `systems/native/configuration.nix` from
-`../hardware/hardware-vb.nix` to `./hardware-configuration.nix`. Add the new file
-to Git so the local Git-backed flake can see it:
+If Git or Make is missing, use `nix-shell -p git gnumake` to get them
+temporarily. When working on a branch in a separate worktree, run Make in
+that worktree. Home Manager still links the application files in `~/dotfiles`.
+
+The target checks for the checkout and separate mounts, enables flakes for the
+command, and runs `nixos-rebuild switch --flake .#nixos-native --sudo`. This
+activates both NixOS and Home Manager without replacing `/etc/nixos` files.
+To build without activating instead:
 
 ```sh
-git add systems/native/hardware-configuration.nix
-```
-
-Review bootloader, user, hostname, networking, and graphics settings. The
-current desktop uses X11, Qtile, and LightDM; NetworkManager and the SSH server
-are enabled, with password and root SSH login disabled.
-
-```sh
-sudo nixos-rebuild build --flake .#nixos-native
-sudo nixos-rebuild switch --flake .#nixos-native
-```
-
-If flakes are not enabled yet, pass the setting to the rebuild explicitly:
-
-```sh
-sudo env NIX_CONFIG='experimental-features = nix-command flakes' \
+NIX_CONFIG='extra-experimental-features = nix-command flakes' \
   nixos-rebuild build --flake .#nixos-native
 ```
 
-Use the same prefix for `switch`. The deployed configuration enables flakes
-permanently.
+Log out and back in after the first switch to pick up Zsh and `docker` group
+membership. The group grants root-equivalent access. Both hosts provide the
+same CLI tools, language toolchains, PowerShell, Docker, Compose, and `nix-ld`.
+WSL's Docker daemon tuning and weekly pruning stay on WSL. **`make switch`
+targets WSL, not this host.**
+
+### Starting the desktop
+
+Noctalia Greeter preselects your account and the **Niri** session. Enter your
+password to start Niri, which launches Noctalia. You don't need to run
+`niri-session` yourself. To match the login screen to your wallpaper and
+colors, use **Settings → Security → Noctalia Greeter → Sync Now** in Noctalia.
+
+Niri skips the shortcut overlay at login. Press **Super+Shift+/** to show it.
+Use **Super+T** for Alacritty, **Super+Space** for the launcher, and
+**Super+S** for the control center. **Super+Shift+E** ends the session and
+returns to the greeter. If the login screen doesn't appear, use
+**Ctrl+Alt+F2** for a text login and inspect `journalctl -b -u greetd`.
+
+On each workspace, a single tiled column fills the available width. A second
+column splits the space evenly. Further columns stay half-width; move between
+them with **Super+Left/Right**. Closing either of the last two expands the
+remaining column. Floating dialogs don't count. **Super+F** toggles column
+maximization and **Super+Shift+F** toggles fullscreen.
+
+Home Manager links `~/.config/niri` to `~/dotfiles/niri/.config/niri`. If
+that checkout doesn't have the file yet, Niri uses `/etc/niri/config.kdl`
+from the worktree you rebuilt. Run `niri validate` to check the configuration.
+Noctalia keeps its own settings writable in `~/.config/noctalia`.
+
+### Monitor layout
+
+Both copies of the Niri config optionally load `~/.config/niri-outputs.kdl`.
+Keep this file outside the checkout: it identifies each monitor by make,
+model and serial because DisplayPort names can change after switching inputs.
+Without it, Niri arranges the monitors automatically.
+
+On reinstall, restore the local file or recreate it using the full quoted
+monitor names from `niri msg outputs` in place of the placeholders below.
+The left display starts focused; its logical width determines the right
+display's horizontal position.
+
+```kdl
+output "LEFT MAKE MODEL SERIAL" {
+    position x=0 y=0
+    focus-at-startup
+}
+
+output "RIGHT MAKE MODEL SERIAL" {
+    transform "270"
+    position x=2560 y=0
+}
+```
+
+### NixOS username
 
 Both NixOS outputs take the username from `user` in `flake.nix` (`user3301`).
 Changing it there renames the system user, the Home Manager user and home
