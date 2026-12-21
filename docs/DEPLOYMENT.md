@@ -183,7 +183,8 @@ For an existing checkout at the expected user path, `make setup-wsl-nixos` is
 the alternate boot-staging workflow. It links the WSL system module into
 `/etc/nixos/configuration.nix` and runs `nixos-rebuild boot --flake .#nixos-wsl`.
 Restart WSL afterward. Continue using explicit `--flake` commands: that module
-alone is not the full configuration.
+alone is not the full configuration. Existing links to `systems/wsl/configuration.nix`
+still work through a forwarding module; there is no need to rerun setup.
 
 ## Native NixOS
 

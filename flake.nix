@@ -59,15 +59,17 @@
           specialArgs = { inherit inputs user; };
           modules = [
             host
-            ./modules/nixos/common.nix
+            # Preserve WSL's merged package order: base tools before Compose.
             ./modules/nixos/development.nix
+            ./modules/nixos/common.nix
             home-manager.nixosModules.home-manager
             {
               nixpkgs.overlays = [ claudeOverlay ];
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
-                users.${user} = ./home;
+                # Keep the original WSL import depth for Home Manager's package list.
+                users.${user}.imports = [ ./home ];
                 extraSpecialArgs = { inherit inputs; };
               };
             }
