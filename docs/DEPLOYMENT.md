@@ -239,21 +239,46 @@ password to start Niri, which launches Noctalia. You don't need to run
 `niri-session` yourself. To match the login screen to your wallpaper and
 colors, use **Settings → Security → Noctalia Greeter → Sync Now** in Noctalia.
 
-Press **Super+T** for Alacritty,
-**Super+Space** for the launcher, **Super+S** for the control center, and
-**Super+Shift+/** for shortcuts. **Super+Shift+E** ends the session and
+Niri skips the shortcut overlay at login. Press **Super+Shift+/** to show it.
+Use **Super+T** for Alacritty, **Super+Space** for the launcher, and
+**Super+S** for the control center. **Super+Shift+E** ends the session and
 returns to the greeter. If the login screen doesn't appear, use
 **Ctrl+Alt+F2** for a text login and inspect `journalctl -b -u greetd`.
 
-Niri focuses the left landscape monitor (`DP-7`) at startup. The portrait
-monitor (`DP-9`, rotated 90 degrees clockwise) sits immediately to its right.
-Their top edges align. The right monitor starts at `x=2560`, the logical
-width of the left monitor.
+On each workspace, a single tiled column fills the available width. A second
+column splits the space evenly. Further columns stay half-width; move between
+them with **Super+Left/Right**. Closing either of the last two expands the
+remaining column. Floating dialogs don't count. **Super+F** toggles column
+maximization and **Super+Shift+F** toggles fullscreen.
 
 Home Manager links `~/.config/niri` to `~/dotfiles/niri/.config/niri`. If
 that checkout doesn't have the file yet, Niri uses `/etc/niri/config.kdl`
 from the worktree you rebuilt. Run `niri validate` to check the configuration.
 Noctalia keeps its own settings writable in `~/.config/noctalia`.
+
+### Monitor layout
+
+Both copies of the Niri config optionally load `~/.config/niri-outputs.kdl`.
+Keep this file outside the checkout: it identifies each monitor by make,
+model and serial because DisplayPort names can change after switching inputs.
+Without it, Niri arranges the monitors automatically.
+
+On reinstall, restore the local file or recreate it using the full quoted
+monitor names from `niri msg outputs` in place of the placeholders below.
+The left display starts focused; its logical width determines the right
+display's horizontal position.
+
+```kdl
+output "LEFT MAKE MODEL SERIAL" {
+    position x=0 y=0
+    focus-at-startup
+}
+
+output "RIGHT MAKE MODEL SERIAL" {
+    transform "270"
+    position x=2560 y=0
+}
+```
 
 ### NixOS username
 

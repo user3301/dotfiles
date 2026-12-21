@@ -78,6 +78,10 @@ Niri and Noctalia automatically.
 **Super+T** opens a terminal, **Super+Space** opens the launcher and
 **Super+Shift+E** returns to the greeter.
 
+After the first rebuild with Fcitx5, log out and back in. **Ctrl+Space**
+switches between US English and Simplified Chinese Pinyin. Use
+`fcitx5-configtool` to customize the input methods or shortcut.
+
 ## Nix maintenance
 
 ```sh

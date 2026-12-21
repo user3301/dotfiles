@@ -90,7 +90,7 @@ checkout; the native output does not create it.
 | `helix.nix` | Helix (`hx`), csharp-ls, PowerShell Editor Services, Helix symlink; reuses gopls and rust-analyzer |
 | `terminal.nix` | Herdr, Yazi, Herdr/Yazi/Fastfetch symlinks |
 | `languages.nix` | Go, Rust, .NET 10, Protobuf, Python, Node.js toolchains |
-| `niri.nix` | Native only: links `niri/.config/niri` for the compositor and Noctalia startup |
+| `niri.nix` | Native only: links `niri/.config/niri` and runs `niri-auto-width.service` with the Niri session |
 
 Both NixOS homes use .NET SDK 10 (10.0.404 in the current lockfile) from the
 shared `languages.nix` module, replacing .NET 8.
@@ -115,6 +115,11 @@ runs `niri-session`. Niri launches Noctalia via `spawn-at-startup` in
 `config.kdl`, not a second systemd user service. The same file ships as
 `/etc/niri/config.kdl` for deployments where the live checkout doesn't have
 the Niri config yet.
+
+`scripts/niri-auto-width.py` listens to Niri's event stream and sizes columns
+by window ID without changing focus. It tracks each workspace separately,
+counts a vertical stack as one column and leaves manual resizing alone until
+the columns change.
 
 Zsh loads `.zshenv` and its optional `.zshenv.local` override once during
 startup; `.zshrc` does not source them again. The default editor is set before

@@ -1,17 +1,14 @@
 spawn-at-startup "noctalia"
 
-output "DP-7" {
-    position x=0 y=0
-    focus-at-startup
-}
-
-output "DP-9" {
-    transform "270"
-    position x=2560 y=0
-}
+// DisplayPort names can change when switching inputs. Keep monitor IDs local.
+include optional=true "~/.config/niri-outputs.kdl"
 
 cursor {
     xcursor-theme "Adwaita"
+}
+
+hotkey-overlay {
+    skip-at-startup
 }
 
 binds {
