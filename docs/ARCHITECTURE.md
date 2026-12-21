@@ -47,8 +47,8 @@ files. AeroSpace is macOS-only. Both Stow and Home Manager link Vim's
 ## Nix flake
 
 The inputs are `nixpkgs` (NixOS 26.11), `home-manager` (release-26.11),
-`nixos-wsl`, `claude-code-nix`, and `herdr`. `flake.lock` records the resolved
-revisions.
+`nixos-wsl`, `claude-code-nix`, `herdr`, and `luciole`. `flake.lock` records
+the resolved revisions.
 
 `mkSystem` combines one host module with the shared `modules/nixos/` modules,
 the Claude Code overlay, and the same `home/default.nix` on both hosts.
@@ -104,8 +104,9 @@ files rather than generating them with Home Manager's shell programs.
 
 Keep applications that require a graphical session in
 `hosts/nixos-native/desktop.nix` or its native-only Home Manager imports.
-Neither WSL output imports this module. It enables Firefox via
-`programs.firefox` and provides Alacritty, the Adwaita cursor theme,
+Neither WSL output imports this module. It enables Firefox and the Luciole
+file manager, with GVfs for Trash and remote folders. It also provides
+Alacritty, the Adwaita cursor theme,
 `xwayland-satellite` and `wl-clipboard` with the default graphics driver.
 
 The Noctalia Greeter module enables `greetd` on TTY1. After

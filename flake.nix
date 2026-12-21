@@ -21,6 +21,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    luciole = {
+      url = "github:noctalia-dev/luciole";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # NixOS WSL - for WSL2 support
     nixos-wsl = {
       url = "github:nix-community/NixOS-WSL";

@@ -52,6 +52,12 @@ recorded in `flake.lock`.
 nix flake update claude-code-nix herdr
 ```
 
+## Luciole (native NixOS only)
+
+`hosts/nixos-native/desktop.nix` imports the NixOS module from
+`github:noctalia-dev/luciole`. The input follows the main `nixpkgs` and is
+pinned in `flake.lock`. To update only Luciole, run `nix flake update luciole`.
+
 ## Adding another pin
 
 Prefer the main package set unless a specific version is required. Add package

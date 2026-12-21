@@ -1,14 +1,24 @@
-{ pkgs, user, ... }:
+{
+  inputs,
+  pkgs,
+  user,
+  ...
+}:
 
 {
+  imports = [ inputs.luciole.nixosModules.default ];
+
   programs = {
     firefox.enable = true;
+    luciole.enable = true;
     niri.enable = true;
     noctalia = {
       enable = true;
       recommendedServices.enable = true;
     };
   };
+
+  services.gvfs.enable = true; # Trash and remote folders in Luciole
 
   services.displayManager.noctalia-greeter = {
     enable = true;
