@@ -18,6 +18,11 @@
     };
   };
 
+  fonts = {
+    packages = [ pkgs.nerd-fonts.jetbrains-mono ];
+    fontconfig.defaultFonts.monospace = [ "JetBrainsMono Nerd Font Mono" ];
+  };
+
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
@@ -62,7 +67,10 @@
     wl-clipboard
   ];
 
-  home-manager.users.${user}.imports = [ ../../home/modules/niri.nix ];
+  home-manager.users.${user}.imports = [
+    ../../home/modules/niri.nix
+    ../../home/modules/noctalia.nix
+  ];
 
   # Niri falls back to /etc when the live ~/dotfiles checkout lacks the config
   # (for example, when first deploying from a separate worktree).

@@ -206,6 +206,10 @@ NIX_CONFIG='extra-experimental-features = nix-command flakes' \
   nixos-rebuild boot --flake .#nixos-native --sudo
 ```
 
+Before the first rebuild that links Noctalia, check `~/.config/noctalia`.
+If it's an empty directory, run `rmdir ~/.config/noctalia`. If it contains
+files, back it up and move it aside. Leave an existing Home Manager link alone.
+
 For normal rebuilds, run as `user3301`:
 
 ```sh
@@ -255,7 +259,11 @@ maximization and **Super+Shift+F** toggles fullscreen.
 Home Manager links `~/.config/niri` to `~/dotfiles/niri/.config/niri`. If
 that checkout doesn't have the file yet, Niri uses `/etc/niri/config.kdl`
 from the worktree you rebuilt. Run `niri validate` to check the configuration.
-Noctalia keeps its own settings writable in `~/.config/noctalia`.
+
+Home Manager links `~/.config/noctalia` to `~/dotfiles/noctalia/.config/noctalia`.
+In `config.toml`, `margin_ends = 0` makes the default bar span the screen.
+Noctalia saves GUI and IPC overrides in `~/.local/state/noctalia/settings.toml`,
+which takes precedence over the linked config.
 
 ### Monitor layout
 

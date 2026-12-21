@@ -24,7 +24,7 @@ set or exact versions as NixOS.
 | `flake.nix`, `flake.lock` | NixOS outputs, pinned inputs, overlays, checks, development shells |
 | `hosts/nixos-native/configuration.nix` | Native systemd-boot, NetworkManager, Bluetooth and state versions |
 | `hosts/nixos-native/hardware-configuration.nix` | Kernel modules, filesystem UUIDs and CPU settings for this machine |
-| `hosts/nixos-native/desktop.nix` | Noctalia Greeter, Niri session, desktop tools and native-only home import |
+| `hosts/nixos-native/desktop.nix` | Noctalia Greeter, Niri session, desktop tools and native-only home imports |
 | `hosts/nixos-wsl/configuration.nix` | WSL integration, `/bin` extras for VS Code, Docker tuning and pruning, state versions |
 | `hosts/nixos-wsl/bootstrap.nix` | WSL configuration plus one-time checkout creation |
 | `modules/nixos/common.nix` | Shared Nix settings, garbage collection, user, Zsh, base packages |
@@ -38,8 +38,8 @@ set or exact versions as NixOS.
 | Application directories | Stow-compatible, editable configuration |
 
 Stow packages are `aerospace`, `bash`, `fastfetch`, `git`, `helix`, `herdr`, `lazygit`,
-`niri`, `nvim`, `vim`, `wezterm`, `yazi`, and `zsh`. The `niri` config is
-native NixOS-only and is not in the default Stow selection. Most packages use
+`niri`, `noctalia`, `nvim`, `vim`, `wezterm`, `yazi`, and `zsh`. The `niri` and
+`noctalia` configs are native NixOS-only and are not in the default Stow selection. Most packages use
 `<package>/.config/<application>/`; Bash and Zsh contain home-directory startup
 files. AeroSpace is macOS-only. Both Stow and Home Manager link Vim's
 `vim/.vimrc` to `~/.vimrc`.
@@ -91,6 +91,7 @@ checkout; the native output does not create it.
 | `terminal.nix` | Herdr, Yazi, Herdr/Yazi/Fastfetch symlinks |
 | `languages.nix` | Go, Rust, .NET 10, Protobuf, Python, Node.js toolchains |
 | `niri.nix` | Native only: links `niri/.config/niri` and runs `niri-auto-width.service` with the Niri session |
+| `noctalia.nix` | Native only: links `noctalia/.config/noctalia` for the full-width bar |
 
 Both NixOS homes use .NET SDK 10 (10.0.404 in the current lockfile) from the
 shared `languages.nix` module, replacing .NET 8.
@@ -108,6 +109,8 @@ Neither WSL output imports this module. It enables Firefox and the Luciole
 file manager, with GVfs for Trash and remote folders. It also provides
 Alacritty, the Adwaita cursor theme,
 `xwayland-satellite` and `wl-clipboard` with the default graphics driver.
+The native monospace default is `JetBrainsMono Nerd Font Mono` so Alacritty
+can display Neovim's icons.
 
 The Noctalia Greeter module enables `greetd` on TTY1. After
 [sign-in](DEPLOYMENT.md#starting-the-desktop), Niri's Wayland session entry
