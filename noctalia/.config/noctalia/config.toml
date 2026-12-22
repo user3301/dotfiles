@@ -1,2 +1,6 @@
 [bar.default]
 margin_ends = 0
+
+[dock]
+# With shadows, Noctalia loads icons directly and they stay bright at login.
+icon_shadow = true

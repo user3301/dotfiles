@@ -256,12 +256,20 @@ them with **Super+Left/Right**. Closing either of the last two expands the
 remaining column. Floating dialogs don't count. **Super+F** toggles column
 maximization and **Super+Shift+F** toggles fullscreen.
 
+Use `Super+(` (left) or `Super+)` (right) to stack a lone window below the
+windows in the adjacent column. On a US keyboard, these are **Super+Shift+9**
+and **Super+Shift+0**, respectively. If the focused window is already stacked,
+the same keys move it into a new column on that side. **Super+Up/Down**
+switches focus within the stack.
+
 Home Manager links `~/.config/niri` to `~/dotfiles/niri/.config/niri`. If
 that checkout doesn't have the file yet, Niri uses `/etc/niri/config.kdl`
 from the worktree you rebuilt. Run `niri validate` to check the configuration.
 
 Home Manager links `~/.config/noctalia` to `~/dotfiles/noctalia/.config/noctalia`.
 In `config.toml`, `margin_ends = 0` makes the default bar span the screen.
+When the dock is enabled, `icon_shadow = true` works around dim app icons
+at login without changing the pinned apps.
 Noctalia saves GUI and IPC overrides in `~/.local/state/noctalia/settings.toml`,
 which takes precedence over the linked config.
 

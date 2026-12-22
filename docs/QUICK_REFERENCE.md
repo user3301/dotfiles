@@ -77,6 +77,8 @@ Sign in at [Noctalia Greeter](DEPLOYMENT.md#starting-the-desktop) to start
 Niri and Noctalia automatically.
 **Super+T** opens a terminal, **Super+Space** opens the launcher and
 **Super+Shift+E** returns to the greeter.
+To stack a terminal below the current window, press **Super+T** then `Super+(`.
+Press `Super+)` to move the focused terminal back to the right.
 
 After the first rebuild with Fcitx5, log out and back in. **Ctrl+Space**
 switches between US English and Simplified Chinese Pinyin. Use
@@ -117,7 +119,7 @@ flake output.
 | WSL settings and bootstrap | `hosts/nixos-wsl/configuration.nix`, `hosts/nixos-wsl/bootstrap.nix` |
 | Native boot, networking and hardware | `hosts/nixos-native/configuration.nix`, `hosts/nixos-native/hardware-configuration.nix` |
 | Native desktop and keyboard shortcuts | `hosts/nixos-native/desktop.nix`, `niri/.config/niri/config.kdl` |
-| Noctalia bar (native only) | `noctalia/.config/noctalia/config.toml` |
+| Noctalia bar and dock (native only) | `noctalia/.config/noctalia/config.toml` |
 | Shared NixOS user packages | Modules imported by `home/default.nix` |
 | Application settings | Respective Stow package |
 | Local Git identity/signing | `git/.config/git/config.local` (ignored) |

@@ -91,7 +91,7 @@ checkout; the native output does not create it.
 | `terminal.nix` | Herdr, Yazi, Herdr/Yazi/Fastfetch symlinks |
 | `languages.nix` | Go, Rust, .NET 10, Protobuf, Python, Node.js toolchains |
 | `niri.nix` | Native only: links `niri/.config/niri` and runs `niri-auto-width.service` with the Niri session |
-| `noctalia.nix` | Native only: links `noctalia/.config/noctalia` for the full-width bar |
+| `noctalia.nix` | Native only: links `noctalia/.config/noctalia` for bar and dock settings |
 
 Both NixOS homes use .NET SDK 10 (10.0.404 in the current lockfile) from the
 shared `languages.nix` module, replacing .NET 8.
