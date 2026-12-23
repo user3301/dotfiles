@@ -83,6 +83,7 @@
   environment.systemPackages = with pkgs; [
     adwaita-icon-theme
     alacritty
+    mpv
     xunlei-uos
     xwayland-satellite
     wl-clipboard

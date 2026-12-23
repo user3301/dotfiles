@@ -118,10 +118,11 @@ flake output.
 | Shared Docker, Compose and nix-ld | `modules/nixos/development.nix` |
 | WSL settings and bootstrap | `hosts/nixos-wsl/configuration.nix`, `hosts/nixos-wsl/bootstrap.nix` |
 | Native boot, networking and hardware | `hosts/nixos-native/configuration.nix`, `hosts/nixos-native/hardware-configuration.nix` |
-| Native desktop and keyboard shortcuts | `hosts/nixos-native/desktop.nix`, `niri/.config/niri/config.kdl` |
+| Native desktop apps and settings | `hosts/nixos-native/desktop.nix` and its Home Manager imports |
+| Niri keyboard shortcuts | `niri/.config/niri/config.kdl` |
 | Noctalia bar and dock (native only) | `noctalia/.config/noctalia/config.toml` |
 | Shared NixOS user packages | Modules imported by `home/default.nix` |
-| Application settings | Respective Stow package |
+| Portable application settings | Respective Stow package |
 | Local Git identity/signing | `git/.config/git/config.local` (ignored) |
 | Local Zsh settings | `zsh/.zshenv.local` (ignored) |
 | Local interactive Bash settings | `bash/.bashrc.local` (ignored) |

@@ -45,12 +45,13 @@ make switch
 make setup-native-nixos
 ```
 
-Edit shared user packages in `home/modules/*.nix` and add new Home Manager
-modules to the imports in `home/default.nix`. Shared system settings live in
-`modules/nixos/`. Keep platform-specific settings in `hosts/<host>/configuration.nix`.
+For tools requested on both NixOS hosts, use `modules/nixos/` for system
+packages or `home/modules/*.nix` imported by `home/default.nix` for user
+packages. Keep host-specific settings in `hosts/<host>/`. Add native GUI apps
+to `hosts/nixos-native/desktop.nix` or its native-only Home Manager imports.
 Git-backed flakes exclude new, untracked files until they are added with `git add`.
 
-Application configuration is linked to the checkout, so editing Lua, TOML,
+Portable configuration is linked to the checkout, so editing Lua, TOML,
 shell, or Git config normally only needs an application reload. Do not Stow
 over the links managed by Home Manager. Git identity belongs in the ignored
 `git/.config/git/config.local`, not a generated `programs.git` configuration.

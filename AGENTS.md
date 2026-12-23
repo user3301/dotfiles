@@ -5,8 +5,8 @@ start with `README`. The guides in `docs/` have the full details.
 
 ## What this repo is
 
-Personal dotfiles for four platforms. Application config files are shared
-across all of them; package management is not.
+Personal dotfiles for four platforms. Platforms can share application config
+files without sharing package lists.
 
 | Platform | Packages | Config files linked by |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ configuration, and no ARM host.
 | `modules/nixos/` | Shared system settings, user, Zsh, base packages, Docker and nix-ld |
 | `home/default.nix` | Imports the shared Home Manager modules and defines the `config.lib.dotfiles.link` helper |
 | `home/modules/*.nix` | Home Manager packages and config links, one topic per module |
-| `<app>/.config/<app>/` | The application's real config files (Stow package layout) |
+| `<app>/.config/<app>/` | Hand-written config files in Stow package layout |
 | `bash/`, `zsh/` | Shell startup files, linked directly into `$HOME` |
 | `docs/` | User documentation describing the current setup |
 
@@ -35,11 +35,15 @@ configuration, and no ARM host.
 
 - **Never change `system.stateVersion` or `home.stateVersion`.** They select
   compatibility defaults, not the package release.
-- **Keep application config hand-written and Stow-compatible.** macOS and Arch
-  use the same files without Nix. Don't convert a config to Home
-  Manager-generated settings (`programs.git.settings`, `programs.zsh`,
-  `programs.neovim`, `programs.<app>.settings`, and so on). Link the repo files
-  with `config.lib.dotfiles.link "<path in repo>"`, as the existing modules do.
+- **Install tools only on the intended platform.** GUI apps default to
+  `nixos-native`. Keep WSL-only tools in `hosts/nixos-wsl/`. If the target is
+  unclear, ask. Install on both `nixos-native` and `nixos-wsl` only when the
+  user explicitly requests both. In that case, use `modules/nixos/` or the
+  shared Home Manager modules imported by `home/default.nix`.
+- **Keep portable config hand-written and Stow-compatible.** macOS and Arch
+  use these files without Nix. Link them on NixOS with
+  `config.lib.dotfiles.link "<path in repo>"`. Don't convert existing linked
+  configs to Home Manager-generated settings.
 - **Home Manager's shell modules are off** (`programs.zsh` and `programs.bash`
   are not enabled). Options that inject into them, such as
   `enableZshIntegration` or `home.shellAliases`, do nothing.
@@ -96,12 +100,19 @@ configuration, and no ARM host.
   `/home/<user>/dotfiles`. Don't rename either unless asked; see
   `docs/DEPLOYMENT.md` for the places that still spell out `user3301`.
 
-## Adding an application config
+## Adding an application
+
+For native-only GUI apps, use `hosts/nixos-native/desktop.nix` or a Home
+Manager module imported only there. If defaults suffice, just add the package
+to `environment.systemPackages`. For custom settings, use NixOS or Home Manager
+options without creating a top-level Stow package.
+
+For portable application configs:
 
 1. Put the files in `<app>/.config/<app>/`.
-2. Link the directory from the matching `home/modules/*.nix` with
+2. On NixOS, link the directory from the matching `home/modules/*.nix` with
    `xdg.configFile."<app>".source = config.lib.dotfiles.link "<app>/.config/<app>";`.
-3. If the app is also used on macOS or Arch, add `<app>` to `STOW_PACKAGES` in
+3. For requested macOS or Arch installs, add `<app>` to `STOW_PACKAGES` in
    `Makefile`, and its package to `Brewfile` or `pacman-packages.txt`.
 4. Update the module table and Stow package lists in `docs/`.
 

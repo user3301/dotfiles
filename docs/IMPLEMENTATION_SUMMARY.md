@@ -13,7 +13,7 @@ Manager or Darwin outputs.
 
 ## Shared files, separate package sets
 
-Application files remain Stow-compatible. NixOS links them with Home Manager's
+Shared configs remain Stow-compatible. NixOS links them with Home Manager's
 `mkOutOfStoreSymlink`; macOS and Arch link them with Stow. NixOS expects the
 checkout at `/home/user3301/dotfiles`.
 

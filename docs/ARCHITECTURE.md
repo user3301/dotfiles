@@ -2,7 +2,7 @@
 
 ## Platform boundaries
 
-Application configuration is shared; package management is not.
+Platforms can share portable configuration files without sharing package lists.
 
 ```text
 NixOS WSL2 / native                   macOS / Arch Linux
@@ -103,10 +103,14 @@ Docker Compose are system packages and are not repeated in Home Manager.
 NixOS enables Zsh system-wide; the shell module links the hand-written startup
 files rather than generating them with Home Manager's shell programs.
 
-Keep applications that require a graphical session in
+Add new tools to shared modules only when both NixOS hosts are explicitly
+requested. GUI apps default to native NixOS and belong in
 `hosts/nixos-native/desktop.nix` or its native-only Home Manager imports.
-Neither WSL output imports this module. It enables Firefox and the Luciole
-file manager, with GVfs for Trash and remote folders. It also provides Alacritty,
+Neither WSL output imports this module. Native-only GUI apps can use NixOS
+or Home Manager settings without a top-level Stow package.
+
+The desktop module enables Firefox and the Luciole file manager, with GVfs
+for Trash and remote folders. It also provides Alacritty, mpv,
 Xunlei (Thunder, `xunlei-uos`), the Adwaita cursor theme, `xwayland-satellite`
 and `wl-clipboard` with the default graphics driver. Xunlei still requires
 GTK 2, so only the native host treats its `gtk+` package error as a warning.
