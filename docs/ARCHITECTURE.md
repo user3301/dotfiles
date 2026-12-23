@@ -106,9 +106,13 @@ files rather than generating them with Home Manager's shell programs.
 Keep applications that require a graphical session in
 `hosts/nixos-native/desktop.nix` or its native-only Home Manager imports.
 Neither WSL output imports this module. It enables Firefox and the Luciole
-file manager, with GVfs for Trash and remote folders. It also provides
-Alacritty, the Adwaita cursor theme,
-`xwayland-satellite` and `wl-clipboard` with the default graphics driver.
+file manager, with GVfs for Trash and remote folders. It also provides Alacritty,
+Xunlei (Thunder, `xunlei-uos`), the Adwaita cursor theme, `xwayland-satellite`
+and `wl-clipboard` with the default graphics driver. Xunlei still requires
+GTK 2, so only the native host treats its `gtk+` package error as a warning.
+
+Fontconfig gives `thunder` a static WenQuanYi Micro Hei fallback because it
+displays Chinese characters as squares with the variable Noto CJK font.
 The native monospace default is `JetBrainsMono Nerd Font Mono` so Alacritty
 can display Neovim's icons.
 

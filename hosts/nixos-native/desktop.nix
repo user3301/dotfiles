@@ -19,8 +19,25 @@
   };
 
   fonts = {
-    packages = [ pkgs.nerd-fonts.jetbrains-mono ];
-    fontconfig.defaultFonts.monospace = [ "JetBrainsMono Nerd Font Mono" ];
+    packages = with pkgs; [
+      nerd-fonts.jetbrains-mono
+      wqy_microhei
+    ];
+    fontconfig = {
+      defaultFonts.monospace = [ "JetBrainsMono Nerd Font Mono" ];
+
+      # Thunder renders the variable Noto CJK font as squares. Use a static fallback.
+      localConf = ''
+        <fontconfig>
+          <match target="pattern">
+            <test name="prgname"><string>thunder</string></test>
+            <edit name="family" mode="append" binding="strong">
+              <string>WenQuanYi Micro Hei</string>
+            </edit>
+          </match>
+        </fontconfig>
+      '';
+    };
   };
 
   i18n.inputMethod = {
@@ -60,9 +77,13 @@
 
   security.rtkit.enable = true;
 
+  # Xunlei still depends on GTK 2, which nixpkgs marks as broken pending removal.
+  nixpkgs.config.problems.handlers."gtk+".broken = "warn";
+
   environment.systemPackages = with pkgs; [
     adwaita-icon-theme
     alacritty
+    xunlei-uos
     xwayland-satellite
     wl-clipboard
   ];
