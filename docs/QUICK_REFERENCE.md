@@ -75,8 +75,9 @@ nix-shell -p git gnumake --run 'make setup-native-nixos'
 
 Sign in at [Noctalia Greeter](DEPLOYMENT.md#starting-the-desktop) to start
 Niri and Noctalia automatically.
-**Super+T** opens a terminal, **Super+Space** opens the launcher and
-**Super+Shift+E** returns to the greeter.
+**Super+T** opens a terminal, **Super+E** opens Luciole, and **Super+B**
+opens Firefox. **Super+Space** opens the launcher and **Super+Shift+E**
+returns to the greeter.
 To stack a terminal below the current window, press **Super+T** then `Super+(`.
 Press `Super+)` to move the focused terminal back to the right.
 

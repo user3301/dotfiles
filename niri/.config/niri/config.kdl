@@ -14,6 +14,8 @@ hotkey-overlay {
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
     Mod+T { spawn "alacritty"; }
+    Mod+E { spawn "luciole"; }
+    Mod+B { spawn "firefox"; }
     Mod+Space hotkey-overlay-title="Application launcher" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+S hotkey-overlay-title="Control center" { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
     Mod+O { toggle-overview; }

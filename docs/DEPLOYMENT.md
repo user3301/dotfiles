@@ -245,9 +245,11 @@ password to start Niri, which launches Noctalia. You don't need to run
 colors, use **Settings → Security → Noctalia Greeter → Sync Now** in Noctalia.
 
 Niri skips the shortcut overlay at login. Press **Super+Shift+/** to show it.
-Use **Super+T** for Alacritty, **Super+Space** for the launcher, and
-**Super+S** for the control center. **Super+Shift+E** ends the session and
-returns to the greeter. If the login screen doesn't appear, use
+Use **Super+T** for Alacritty, **Super+E** for the Luciole file manager,
+and **Super+B** for Firefox. **Super+Space** opens the launcher and
+**Super+S** opens the control center.
+**Super+Shift+E** ends the session and returns to the greeter.
+If the login screen doesn't appear, use
 **Ctrl+Alt+F2** for a text login and inspect `journalctl -b -u greetd`.
 
 On each workspace, a single tiled column fills the available width. A second
@@ -268,8 +270,10 @@ from the worktree you rebuilt. Run `niri validate` to check the configuration.
 
 Home Manager links `~/.config/noctalia` to `~/dotfiles/noctalia/.config/noctalia`.
 In `config.toml`, `margin_ends = 0` makes the default bar span the screen.
-When the dock is enabled, `icon_shadow = true` works around dim app icons
-at login without changing the pinned apps.
+`icon_shadow = true` works around dim dock icons. To correct washed-out
+colors after login, Noctalia's `started` hook waits two seconds and runs
+`noctalia msg dock-reload` once. This refreshes the dock on both monitors
+without changing the pinned apps.
 Noctalia saves GUI and IPC overrides in `~/.local/state/noctalia/settings.toml`,
 which takes precedence over the linked config.
 
