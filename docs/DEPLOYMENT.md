@@ -198,13 +198,23 @@ this machine.** This is not a disk installer or a generic hardware profile.
 Bluetooth powers on at boot. Run `bluetoothctl list` to see the controllers.
 
 Keep the checkout at `/home/user3301/dotfiles`. When replacing a console login
-on TTY1, stage the change for the next boot to avoid interrupting that session.
+on TTY1 or switching from Nouveau to NVIDIA, stage the change for the next
+boot to avoid interrupting the running session.
 Run this in an interactive terminal from the checkout or worktree, then reboot:
 
 ```sh
 NIX_CONFIG='extra-experimental-features = nix-command flakes' \
   nixos-rebuild boot --flake .#nixos-native --sudo
 ```
+
+Allow about a minute for the NVIDIA displays to come up. After sign-in,
+run `nvidia-smi` to confirm it lists both GTX 1080s and a 580-series driver.
+If the screen stays blank, try **Ctrl+Alt+F2** and check
+`journalctl -b -u greetd`. If the greeter hit its start limit before the
+displays were ready, run `sudo systemctl reset-failed greetd` followed by
+`sudo systemctl restart greetd` from that text console. If needed, choose
+the last working generation in the boot menu, not necessarily the immediately
+preceding one.
 
 Before the first rebuild that links Noctalia, check `~/.config/noctalia`.
 If it's an empty directory, run `rmdir ~/.config/noctalia`. If it contains

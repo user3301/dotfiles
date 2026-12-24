@@ -112,8 +112,15 @@ or Home Manager settings without a top-level Stow package.
 The desktop module enables Firefox and the Luciole file manager, with GVfs
 for Trash and remote folders. It also provides Alacritty, mpv,
 Xunlei (Thunder, `xunlei-uos`), the Adwaita cursor theme, `xwayland-satellite`
-and `wl-clipboard` with the default graphics driver. Xunlei still requires
-GTK 2, so only the native host treats its `gtk+` package error as a warning.
+and `wl-clipboard`. Xunlei still requires GTK 2, so only the native host
+treats its `gtk+` package error as a warning.
+
+Both GeForce GTX 1080s use NVIDIA's proprietary `legacy_580` driver with DRM
+modesetting for Niri. This is the last branch that supports Pascal GPUs.
+The native host loads `nvidia_drm` during system initialization so the
+greeter doesn't race the second GPU. `greetd` retries at five-second
+intervals, with a limit of 12 starts in 90 seconds.
+`programs.steam.enable` installs Steam and enables 32-bit graphics support.
 
 Fontconfig gives `thunder` a static WenQuanYi Micro Hei fallback because it
 displays Chinese characters as squares with the variable Noto CJK font.

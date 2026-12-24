@@ -63,7 +63,8 @@ For an existing checkout, `make setup-wsl-nixos` stages the configuration with
 
 Only for the [installed machine](DEPLOYMENT.md#native-nixos) with separate
 `/boot` and `/efi`. The target activates the system and Home Manager. When
-replacing the TTY1 login, [stage the first change for reboot](DEPLOYMENT.md#native-nixos).
+replacing the TTY1 login or switching from Nouveau to NVIDIA,
+[stage the change for reboot](DEPLOYMENT.md#native-nixos).
 
 ```sh
 # Native rebuilds (make switch is WSL-only)
