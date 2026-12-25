@@ -122,6 +122,13 @@ greeter doesn't race the second GPU. `greetd` retries at five-second
 intervals, with a limit of 12 starts in 90 seconds.
 `programs.steam.enable` installs Steam and enables 32-bit graphics support.
 
+`programs.openlogi.enable` installs OpenLogi for Logitech devices and the udev
+rules that let the signed-in user access them. OpenLogi starts its own
+background agent and enables `openlogi-agent.service` to run it at login. The
+desktop module copies that unit to `/etc/xdg/systemd/user` as a regular file.
+Enabling a unit that NixOS symlinks would pin its current store path in
+`~/.config/systemd/user`, which breaks after updates and garbage collection.
+
 Fontconfig gives `thunder` a static WenQuanYi Micro Hei fallback because it
 displays Chinese characters as squares with the variable Noto CJK font.
 The native monospace default is `JetBrainsMono Nerd Font Mono` so Alacritty

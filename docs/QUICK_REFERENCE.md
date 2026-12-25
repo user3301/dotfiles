@@ -86,6 +86,11 @@ After the first rebuild with Fcitx5, log out and back in. **Ctrl+Space**
 switches between US English and Simplified Chinese Pinyin. Use
 `fcitx5-configtool` to customize the input methods or shortcut.
 
+After the first rebuild with OpenLogi, unplug and reconnect the Logitech
+receiver (or reboot) so the udev rules apply, then open OpenLogi from the
+launcher. It starts its background agent and enables it at login. Run
+`openlogi list` to see the detected devices.
+
 ## Nix maintenance
 
 ```sh

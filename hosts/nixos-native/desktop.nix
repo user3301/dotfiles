@@ -17,6 +17,7 @@
       enable = true;
       recommendedServices.enable = true;
     };
+    openlogi.enable = true;
     steam.enable = true;
   };
 
@@ -117,7 +118,17 @@
     ../../home/modules/noctalia.nix
   ];
 
-  # Niri falls back to /etc when the live ~/dotfiles checkout lacks the config
-  # (for example, when first deploying from a separate worktree).
-  environment.etc."niri/config.kdl".source = ../../niri/.config/niri/config.kdl;
+  environment.etc = {
+    # Niri falls back to /etc when the live ~/dotfiles checkout lacks the config
+    # (for example, when first deploying from a separate worktree).
+    "niri/config.kdl".source = ../../niri/.config/niri/config.kdl;
+
+    # OpenLogi runs `systemctl --user enable` on its agent. With a symlinked unit,
+    # that pins the current store path in ~/.config, which goes stale on updates.
+    # Setting a mode copies the unit to a stable path instead.
+    "xdg/systemd/user/openlogi-agent.service" = {
+      source = "${config.programs.openlogi.package}/share/systemd/user/openlogi-agent.service";
+      mode = "0444";
+    };
+  };
 }
