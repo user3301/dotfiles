@@ -76,5 +76,5 @@ sudo nixos-rebuild build --flake .#nixos-wsl
 sudo nixos-rebuild switch --flake .#nixos-wsl
 ```
 
-Use `.#nixos-native` for the native host. Commit deliberate flake and lockfile
-changes together.
+Use `.#nixos-native` for the Area-51 or `.#nixos-x570` for the X570. Commit
+deliberate flake and lockfile changes together.

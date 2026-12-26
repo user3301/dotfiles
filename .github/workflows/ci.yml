@@ -43,6 +43,6 @@ jobs:
 
       - name: Evaluate NixOS configurations
         run: |
-          for host in nixos-wsl nixos-wsl-bootstrap nixos-native; do
+          for host in nixos-wsl nixos-wsl-bootstrap nixos-native nixos-x570; do
             nix eval ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath"
           done

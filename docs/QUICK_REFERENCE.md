@@ -61,18 +61,25 @@ For an existing checkout, `make setup-wsl-nixos` stages the configuration with
 
 ## Native NixOS
 
-Only for the [installed machine](DEPLOYMENT.md#native-nixos) with separate
-`/boot` and `/efi`. The target activates the system and Home Manager. When
-replacing the TTY1 login or switching from Nouveau to NVIDIA,
-[stage the change for reboot](DEPLOYMENT.md#native-nixos).
+For a fresh X570 install, follow the [dedicated SSD guide](NIXOS-X570.md).
+When replacing the TTY1 login or switching from Nouveau to NVIDIA,
+[stage the change for reboot](DEPLOYMENT.md#native-nixos). For routine
+rebuilds, choose **one** target to activate NixOS and Home Manager:
 
 ```sh
-# Native rebuilds (make switch is WSL-only)
+# Area-51: separate /efi, /boot and /home
 make setup-native-nixos
 
-# If Git and Make are not installed yet
-nix-shell -p git gnumake --run 'make setup-native-nixos'
+# X570: x570-root at / and X570BOOT at /boot
+make setup-x570-nixos
 ```
+
+Use `nix-shell -p git gnumake` if needed. `make switch` is WSL-only.
+
+For the [X570 boot menu](DEPLOYMENT.md#x570-desktop), set `windowsEsp` once
+using the verified EDK2 `map -c` name. Keep Linux Boot Manager first in UEFI.
+Use **Up/Down** and **Enter** for one boot, **d** to remember the preferred
+entry, or **F11** for the motherboard's fallback menu.
 
 Sign in at [Noctalia Greeter](DEPLOYMENT.md#starting-the-desktop) to start
 Niri and Noctalia automatically.
@@ -124,8 +131,8 @@ flake output.
 | Shared system settings/user/base packages | `modules/nixos/common.nix` |
 | Shared Docker, Compose and nix-ld | `modules/nixos/development.nix` |
 | WSL settings and bootstrap | `hosts/nixos-wsl/configuration.nix`, `hosts/nixos-wsl/bootstrap.nix` |
-| Native boot, networking and hardware | `hosts/nixos-native/configuration.nix`, `hosts/nixos-native/hardware-configuration.nix` |
-| Native desktop apps and settings | `hosts/nixos-native/desktop.nix` and its Home Manager imports |
+| Native boot, GPU and hardware | `configuration.nix` and `hardware-configuration.nix` in `hosts/nixos-native/` or `hosts/nixos-x570/` |
+| Both desktops' networking, apps and settings | `hosts/nixos-native/desktop.nix` and its Home Manager imports |
 | Niri keyboard shortcuts | `niri/.config/niri/config.kdl` |
 | Noctalia bar and dock (native only) | `noctalia/.config/noctalia/config.toml` |
 | Shared NixOS user packages | Modules imported by `home/default.nix` |

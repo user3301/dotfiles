@@ -10,7 +10,8 @@ help:
 	@echo "  make setup-mac            - Install Brewfile packages and Stow dotfiles + AeroSpace"
 	@echo "  make setup-arch           - Install pacman list and Stow dotfiles"
 	@echo "  make stow                 - Symlink STOW_PACKAGES into your home directory"
-	@echo "  make setup-native-nixos   - Bootstrap or rebuild this native NixOS host (sudo)"
+	@echo "  make setup-native-nixos   - Rebuild the dual GTX 1080 desktop (sudo)"
+	@echo "  make setup-x570-nixos     - Rebuild the X570 / RTX 2070 SUPER desktop (sudo)"
 	@echo "  make setup-wsl-nixos      - Stage NixOS WSL2 from an existing checkout (sudo)"
 	@echo ""
 	@echo "NixOS WSL2 Commands:"
@@ -81,9 +82,12 @@ setup-arch: install-arch-packages
 	$(MAKE) stow
 	@echo "Pacman packages installed and Arch Linux dotfiles linked."
 
-.PHONY: setup-native-nixos
-setup-native-nixos:
+.PHONY: check-native-checkout
+check-native-checkout:
 	@test -f "$$HOME/dotfiles/flake.nix" || { echo "Home Manager needs the checkout at ~/dotfiles" >&2; exit 1; }
+
+.PHONY: setup-native-nixos
+setup-native-nixos: check-native-checkout
 	@for dir in /home /boot /efi; do \
 		mountpoint -q "$$dir" || { echo "Expected a separate mount at $$dir on this host" >&2; exit 1; }; \
 	done
@@ -91,6 +95,14 @@ setup-native-nixos:
 		nixos-rebuild switch --flake .#nixos-native --sudo
 	@echo "After first setup, log out and back in for Zsh and Docker group access."
 	@echo "Sign in at Noctalia Greeter to start Niri and Noctalia."
+
+.PHONY: setup-x570-nixos
+setup-x570-nixos: check-native-checkout
+	@findmnt -rn -M / -S /dev/disk/by-label/x570-root >/dev/null && \
+		findmnt -rn -M /boot -S /dev/disk/by-label/X570BOOT >/dev/null || \
+		{ echo "Expected x570-root at / and X570BOOT at /boot" >&2; exit 1; }
+	NIX_CONFIG='extra-experimental-features = nix-command flakes' \
+		nixos-rebuild switch --flake .#nixos-x570 --sudo
 
 .PHONY: setup-wsl-nixos
 setup-wsl-nixos:

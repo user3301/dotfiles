@@ -29,7 +29,7 @@ locked Helix 25.07.1 release lacks the diagnostics support that server needs
 ## NixOS
 
 `home/modules/helix.nix` installs the editor, csharp-ls, and PowerShell Editor
-Services on both hosts and links the config from the checkout. It reuses
+Services on all NixOS hosts and links the config from the checkout. It reuses
 gopls, rust-analyzer, and rustfmt from `neovim.nix`, and the toolchains from
 `languages.nix`. The PowerShell Editor Services launcher includes its own
 PowerShell dependency, including on native NixOS.

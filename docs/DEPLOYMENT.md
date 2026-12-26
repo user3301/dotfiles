@@ -5,7 +5,7 @@
 | macOS | Homebrew Bundle using the root `Brewfile` | GNU Stow |
 | Arch Linux | pacman using the root `pacman-packages.txt` | GNU Stow |
 | NixOS WSL2 | Nix flake, `nixos-wsl` | Integrated Home Manager |
-| Native NixOS | Nix flake, `nixos-native` | Integrated Home Manager |
+| Native NixOS | Nix flake, `nixos-native` or `nixos-x570` | Integrated Home Manager |
 
 Nix is not required or configured for macOS or Arch Linux. The native package
 lists do not mirror the larger NixOS package set.
@@ -188,6 +188,64 @@ still work through a forwarding module; there is no need to rerun setup.
 
 ## Native NixOS
 
+The desktops share applications and Home Manager links, **not** hardware or
+boot partitions. Run rebuilds from `~/dotfiles` as `user3301`. Neither Make
+target partitions disks. `make switch`, `make build` and `make upgrade` are
+WSL-only.
+
+| Machine | Flake output | Normal rebuild |
+| --- | --- | --- |
+| Area-51 R5, two GTX 1080s | `nixos-native` | `make setup-native-nixos` |
+| MSI X570-A PRO, RTX 2070 SUPER | `nixos-x570` | `make setup-x570-nixos` |
+
+### X570 desktop
+
+Follow the [dedicated SSD installation guide](NIXOS-X570.md) for a fresh
+install. The BIWIN M350 and Windows' Samsung 970 EVO Plus have the **same
+capacity**. Only the BIWIN gets a new GPT: a 2 GiB FAT32 ESP labeled
+`X570BOOT` at `/boot` and the remaining space as ext4 labeled `x570-root`
+at `/`, including `/home` and `/nix`. These must be unique **filesystem**
+labels. There is no `/efi`, XBOOTLDR, disk swap or Windows mount.
+
+Set the BIWIN's **Linux Boot Manager** first in UEFI. The five-second
+systemd-boot menu handles daily OS selection; **F11** is a fallback, not
+required on every boot. Use the arrow keys and Enter for one boot or
+lowercase **d** to save the highlighted entry as preferred.
+
+Windows is on a different ESP. With `windowsEsp = null`, the X570 exposes
+**EDK2 UEFI Shell** instead of guessing a Windows entry. The base install
+in the guide enables that shell too. Follow steps 07-08: match `map -c`
+to the Samsung ESP's GPT `PARTUUID`, verify its Microsoft bootloader boots
+Windows, then set `windowsEsp` in `hosts/nixos-x570/configuration.nix` to
+the verified `HD...` name without a colon. This replaces the shell menu
+entry with **Windows 11**; it does not copy or modify Windows boot files.
+To rediscover a changed mapping, restore `null`, stage a rebuild and reboot.
+
+After booting the base installation, compare its generated hardware file
+and actual mounts with `hosts/nixos-x570/hardware-configuration.nix`. Preserve
+the label-based mounts. Before switching from the text console to the NVIDIA
+driver and greeter, build and stage the first desktop generation for reboot:
+
+```sh
+export NIX_CONFIG='extra-experimental-features = nix-command flakes'
+cd ~/dotfiles &&
+  findmnt -M / -S /dev/disk/by-label/x570-root &&
+  findmnt -M /boot -S /dev/disk/by-label/X570BOOT &&
+  nix eval --no-update-lock-file --raw .#nixosConfigurations.nixos-x570.config.boot.loader.systemd-boot.extraEntries \
+    --apply 'entries: entries."windows_11.conf"' &&
+  nix build --no-link --no-update-lock-file .#nixosConfigurations.nixos-x570.config.system.build.toplevel &&
+  nixos-rebuild boot --flake .#nixos-x570 --sudo
+```
+
+The Windows entry check is for the configured menu, not discovery mode.
+Stop if either mount is wrong or a command fails. Reboot without pressing
+F11, try both systems and confirm `nvidia-smi` shows the RTX 2070 SUPER.
+For subsequent updates,
+`make setup-x570-nixos` checks both mounts before switching. Keep the
+original console generation available until both operating systems boot.
+
+### Area-51 desktop
+
 `nixos-native` targets the installed x86_64 machine named `nixos`. It uses
 NetworkManager and boots to Noctalia Greeter. The SSH server is disabled.
 The systemd-boot layout has the EFI system partition at `/efi`, a separate
@@ -242,7 +300,7 @@ NIX_CONFIG='extra-experimental-features = nix-command flakes' \
 ```
 
 Log out and back in after the first switch to pick up Zsh and `docker` group
-membership. The group grants root-equivalent access. Both hosts provide the
+membership. The group grants root-equivalent access. All NixOS hosts provide the
 same CLI tools, language toolchains, PowerShell, Docker, Compose, and `nix-ld`.
 WSL's Docker daemon tuning and weekly pruning stay on WSL. **`make switch`
 targets WSL, not this host.**
