@@ -2,7 +2,7 @@
 
 let
   # Set this to the Windows ESP's verified HD... name from EDK2 `map -c`, without ":".
-  windowsEsp = null;
+  windowsEsp = "HD1C";
 in
 {
   imports = [
