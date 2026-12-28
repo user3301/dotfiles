@@ -1,6 +1,9 @@
 [shell]
 polkit_agent = true
 
+[location]
+auto_locate = true
+
 [wallpaper]
 fill_mode = "crop"
 
@@ -20,7 +23,7 @@ auto_hide = false
 smart_auto_hide = false
 reserve_space = true
 layer = "top" # Unlike the overlay layer, this sits below fullscreen windows.
-pinned = ["dev.noctalia.luciole", "foot", "firefox"]
+pinned = ["dev.noctalia.luciole", "foot", "firefox", "steam", "dev.zed.Zed"]
 # With shadows, Noctalia loads icons directly to avoid dimming them.
 icon_shadow = true
 

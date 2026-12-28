@@ -113,7 +113,7 @@ Neither WSL output imports this module. Native-only GUI apps can use NixOS
 or Home Manager settings without a top-level Stow package.
 
 The desktop module enables Firefox and the Luciole file manager, with GVfs
-for Trash and remote folders. It also provides foot, mpv,
+for Trash and remote folders. It also provides foot, mpv, Zed (`zed-editor`),
 Xunlei (Thunder, `xunlei-uos`), the Adwaita cursor theme, `xwayland-satellite`
 and `wl-clipboard`. Xunlei still requires GTK 2, so only the desktops
 treat its `gtk+` package error as a warning.

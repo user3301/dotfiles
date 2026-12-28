@@ -105,6 +105,7 @@
     xunlei-uos
     xwayland-satellite
     wl-clipboard
+    zed-editor
   ];
 
   home-manager.users.${user} = {
