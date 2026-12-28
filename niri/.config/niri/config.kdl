@@ -3,6 +3,10 @@ spawn-at-startup "noctalia"
 // DisplayPort names can change when switching inputs. Keep monitor IDs local.
 include optional=true "~/.config/niri-outputs.kdl"
 
+environment {
+    TERMINAL "foot"
+}
+
 cursor {
     xcursor-theme "Adwaita"
 }
@@ -13,7 +17,7 @@ hotkey-overlay {
 
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
-    Mod+T { spawn "alacritty"; }
+    Mod+T { spawn "foot"; }
     Mod+E { spawn "luciole"; }
     Mod+B { spawn "firefox"; }
     Mod+Space hotkey-overlay-title="Application launcher" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
@@ -37,8 +41,8 @@ binds {
     Mod+Page_Down { focus-workspace-down; }
     Mod+Ctrl+Left  { focus-monitor-left; }
     Mod+Ctrl+Right { focus-monitor-right; }
-    Mod+F { maximize-column; }
-    Mod+Shift+F { fullscreen-window; }
+    Mod+F { fullscreen-window; }
+    Mod+Shift+F { maximize-column; }
 
     XF86AudioRaiseVolume { spawn "noctalia" "msg" "volume-up"; }
     XF86AudioLowerVolume { spawn "noctalia" "msg" "volume-down"; }

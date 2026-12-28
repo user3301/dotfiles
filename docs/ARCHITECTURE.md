@@ -22,9 +22,11 @@ set or exact versions as NixOS.
 | Path | Responsibility |
 | --- | --- |
 | `flake.nix`, `flake.lock` | NixOS outputs, pinned inputs, overlays, checks, development shells |
-| `hosts/nixos-native/configuration.nix` | Native systemd-boot, NetworkManager, Bluetooth and state versions |
-| `hosts/nixos-native/hardware-configuration.nix` | Kernel modules, filesystem UUIDs and CPU settings for this machine |
-| `hosts/nixos-native/desktop.nix` | Noctalia Greeter, Niri session, desktop tools and native-only home imports |
+| `hosts/nixos-native/configuration.nix` | Area-51 split boot, Pascal drivers, greeter retries and state versions |
+| `hosts/nixos-native/hardware-configuration.nix` | Area-51 kernel modules, filesystem UUIDs and Intel CPU settings |
+| `hosts/nixos-x570/configuration.nix` | X570 dedicated ESP, cross-disk Windows menu, Turing driver, zram and state versions |
+| `hosts/nixos-x570/hardware-configuration.nix` | X570 kernel modules, filesystem labels and AMD CPU settings |
+| `hosts/nixos-native/desktop.nix` | Both desktops: NetworkManager, Bluetooth, Noctalia Greeter, Niri, desktop tools and native-only home imports |
 | `hosts/nixos-wsl/configuration.nix` | WSL integration, `/bin` extras for VS Code, Docker tuning and pruning, state versions |
 | `hosts/nixos-wsl/bootstrap.nix` | WSL configuration plus one-time checkout creation |
 | `modules/nixos/common.nix` | Shared Nix settings, garbage collection, user, Zsh, base packages |
@@ -51,7 +53,7 @@ The inputs are `nixpkgs` (NixOS 26.11), `home-manager` (release-26.11),
 the resolved revisions.
 
 `mkSystem` combines one host module with the shared `modules/nixos/` modules,
-the Claude Code overlay, and the same `home/default.nix` on both hosts.
+the Claude Code overlay, and the same `home/default.nix` on every host.
 The username is defined once as `user`
 in `flake.nix` and passed to the NixOS modules as the `user` argument. Home
 Manager uses `useGlobalPkgs = true`, so it receives those same overlaid
@@ -63,7 +65,8 @@ See [version pinning](EXAMPLE-VERSION-PINNING.md) for the package exceptions.
 | --- | --- |
 | `nixosConfigurations.nixos-wsl` | x86_64 WSL system and home |
 | `nixosConfigurations.nixos-wsl-bootstrap` | Same WSL configuration plus activation-time checkout creation |
-| `nixosConfigurations.nixos-native` | x86_64 system and home with graphical login to Niri and Noctalia |
+| `nixosConfigurations.nixos-native` | Area-51 desktop with dual GTX 1080s and separate ESP and XBOOTLDR |
+| `nixosConfigurations.nixos-x570` | Ryzen 7 desktop with RTX 2070 SUPER and a dedicated NixOS SSD |
 | `packages.x86_64-linux.bootstrap-wsl` | Packaged bootstrap shell script |
 | `apps.x86_64-linux.bootstrap-wsl` | Runnable bootstrap entry point |
 | `checks.<system>` | Nix quality, Lua format, Zsh syntax, Bash syntax |
@@ -75,8 +78,8 @@ The checks, formatter, and development shell support `x86_64-linux` and
 output, and no Darwin output.
 
 The bootstrap activation creates `/home/user3301/dotfiles` if absent, using a
-Git clone owned by `user3301`. Both normal NixOS homes require that mutable
-checkout; the native output does not create it.
+Git clone owned by `user3301`. All NixOS homes require that mutable
+checkout; neither desktop output creates it.
 
 ## Home Manager modules
 
@@ -91,35 +94,36 @@ checkout; the native output does not create it.
 | `terminal.nix` | Herdr, Yazi, Herdr/Yazi/Fastfetch symlinks |
 | `languages.nix` | Go, Rust, .NET 10, Protobuf, Python, Node.js toolchains |
 | `niri.nix` | Native only: links `niri/.config/niri` and runs `niri-auto-width.service` with the Niri session |
-| `noctalia.nix` | Native only: links `noctalia/.config/noctalia` for bar and dock settings |
+| `noctalia.nix` | Native only: links `noctalia/.config/noctalia` for shell settings and wallpaper images |
 
-Both NixOS homes use .NET SDK 10 (10.0.404 in the current lockfile) from the
+All NixOS homes use .NET SDK 10 (10.0.404 in the current lockfile) from the
 shared `languages.nix` module, replacing .NET 8.
 
 The WSL host sets `systemd.user.startServices = "suggest"` so activation does
-not try to start user services before a normal WSL login. The native host
-does not import NixOS-WSL or its bootstrap script. Neovim, Git, wget, curl and
+not try to start user services before a normal WSL login. Neither desktop
+imports NixOS-WSL or its bootstrap script. Neovim, Git, wget, curl and
 Docker Compose are system packages and are not repeated in Home Manager.
 NixOS enables Zsh system-wide; the shell module links the hand-written startup
 files rather than generating them with Home Manager's shell programs.
 
-Add new tools to shared modules only when both NixOS hosts are explicitly
+Add new tools to shared modules only when WSL and native NixOS are explicitly
 requested. GUI apps default to native NixOS and belong in
 `hosts/nixos-native/desktop.nix` or its native-only Home Manager imports.
 Neither WSL output imports this module. Native-only GUI apps can use NixOS
 or Home Manager settings without a top-level Stow package.
 
 The desktop module enables Firefox and the Luciole file manager, with GVfs
-for Trash and remote folders. It also provides Alacritty, mpv,
+for Trash and remote folders. It also provides foot, mpv,
 Xunlei (Thunder, `xunlei-uos`), the Adwaita cursor theme, `xwayland-satellite`
-and `wl-clipboard`. Xunlei still requires GTK 2, so only the native host
-treats its `gtk+` package error as a warning.
+and `wl-clipboard`. Xunlei still requires GTK 2, so only the desktops
+treat its `gtk+` package error as a warning.
 
 Both GeForce GTX 1080s use NVIDIA's proprietary `legacy_580` driver with DRM
 modesetting for Niri. This is the last branch that supports Pascal GPUs.
-The native host loads `nvidia_drm` during system initialization so the
-greeter doesn't race the second GPU. `greetd` retries at five-second
-intervals, with a limit of 12 starts in 90 seconds.
+On the Area-51, `greetd` retries at five-second intervals, with a limit of
+12 starts in 90 seconds, while the display GPU becomes ready. The X570's
+single RTX 2070 SUPER uses the stable driver's open kernel modules instead.
+Both desktops load `nvidia_drm` during system initialization.
 `programs.steam.enable` installs Steam and enables 32-bit graphics support.
 
 `programs.openlogi.enable` installs OpenLogi for Logitech devices and the udev
@@ -131,8 +135,13 @@ Enabling a unit that NixOS symlinks would pin its current store path in
 
 Fontconfig gives `thunder` a static WenQuanYi Micro Hei fallback because it
 displays Chinese characters as squares with the variable Noto CJK font.
-The native monospace default is `JetBrainsMono Nerd Font Mono` so Alacritty
-can display Neovim's icons.
+The native monospace default is `JetBrainsMono Nerd Font Mono` so foot
+can display Neovim's icons. Home Manager generates `~/.config/foot/foot.ini`
+with an 11.25 pt font and no title bar.
+
+Both desktops use foot as the default terminal. Niri sets `TERMINAL=foot`
+for apps it launches, including Noctalia and Luciole. Apps that use
+`xdg-terminal-exec` select `foot.desktop`.
 
 The Noctalia Greeter module enables `greetd` on TTY1. After
 [sign-in](DEPLOYMENT.md#starting-the-desktop), Niri's Wayland session entry
@@ -186,7 +195,7 @@ nix build --no-link \
   .#checks.x86_64-linux.lua-format \
   .#checks.x86_64-linux.zsh-syntax \
   .#checks.x86_64-linux.bash-syntax
-for host in nixos-wsl nixos-wsl-bootstrap nixos-native; do
+for host in nixos-wsl nixos-wsl-bootstrap nixos-native nixos-x570; do
   nix eval ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath"
 done
 ```

@@ -9,6 +9,14 @@
 {
   imports = [ inputs.luciole.nixosModules.default ];
 
+  networking.networkmanager.enable = true;
+  users.users.${user}.extraGroups = [ "networkmanager" ];
+
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+  };
+
   programs = {
     firefox.enable = true;
     luciole.enable = true;
@@ -19,24 +27,6 @@
     };
     openlogi.enable = true;
     steam.enable = true;
-  };
-
-  # The GTX 1080s (Pascal) need the proprietary module on the 580 branch.
-  hardware.nvidia = {
-    modesetting.enable = true;
-    open = false;
-    package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
-  };
-
-  # Without Xorg, nixpkgs leaves KMS to udev. Load it before greetd starts.
-  boot.kernelModules = [ "nvidia_drm" ];
-
-  # The GPU driving both displays can take 40s to become ready. Space out
-  # greeter retries without disabling systemd's start limit.
-  systemd.services.greetd = {
-    serviceConfig.RestartSec = "5s";
-    startLimitBurst = 12;
-    startLimitIntervalSec = 90;
   };
 
   fonts = {
@@ -81,7 +71,6 @@
   };
 
   services = {
-    xserver.videoDrivers = [ "nvidia" ];
     gvfs.enable = true; # Trash and remote folders in Luciole
 
     displayManager.noctalia-greeter = {
@@ -101,22 +90,38 @@
 
   security.rtkit.enable = true;
 
+  xdg.terminal-exec = {
+    enable = true;
+    settings.default = [ "foot.desktop" ];
+  };
+
   # Xunlei still depends on GTK 2, which nixpkgs marks as broken pending removal.
   nixpkgs.config.problems.handlers."gtk+".broken = "warn";
 
   environment.systemPackages = with pkgs; [
     adwaita-icon-theme
-    alacritty
+    foot
     mpv
     xunlei-uos
     xwayland-satellite
     wl-clipboard
   ];
 
-  home-manager.users.${user}.imports = [
-    ../../home/modules/niri.nix
-    ../../home/modules/noctalia.nix
-  ];
+  home-manager.users.${user} = {
+    imports = [
+      ../../home/modules/niri.nix
+      ../../home/modules/noctalia.nix
+    ];
+
+    programs.foot = {
+      enable = true;
+      package = null; # Installed system-wide above.
+      settings = {
+        main.font = "monospace:size=11.25";
+        csd.size = 0;
+      };
+    };
+  };
 
   environment.etc = {
     # Niri falls back to /etc when the live ~/dotfiles checkout lacks the config

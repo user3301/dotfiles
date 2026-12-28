@@ -79,6 +79,7 @@
     {
       nixosConfigurations = {
         nixos-native = mkSystem ./hosts/nixos-native/configuration.nix;
+        nixos-x570 = mkSystem ./hosts/nixos-x570/configuration.nix;
         nixos-wsl = mkSystem ./hosts/nixos-wsl/configuration.nix;
         nixos-wsl-bootstrap = mkSystem ./hosts/nixos-wsl/bootstrap.nix;
       };

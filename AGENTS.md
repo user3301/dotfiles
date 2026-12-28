@@ -11,7 +11,7 @@ files without sharing package lists.
 | Platform | Packages | Config files linked by |
 | --- | --- | --- |
 | NixOS WSL2 (`nixos-wsl`, the main machine) | `flake.nix` + integrated Home Manager | `mkOutOfStoreSymlink` in `home/modules/` |
-| Native NixOS (`nixos-native`) | `flake.nix` + integrated Home Manager | `mkOutOfStoreSymlink` in `home/modules/` |
+| Native NixOS (`nixos-native`, `nixos-x570`) | `flake.nix` + integrated Home Manager | `mkOutOfStoreSymlink` in `home/modules/` |
 | macOS | `Brewfile` | GNU Stow |
 | Arch Linux | `pacman-packages.txt` | GNU Stow |
 
@@ -23,7 +23,8 @@ configuration, and no ARM host.
 | Path | What goes there |
 | --- | --- |
 | `flake.nix` | Inputs, the `user` name, overlays and package pins, `mkSystem`, checks, dev shell |
-| `hosts/nixos-native/`, `hosts/nixos-wsl/` | Host-specific settings and state versions; hardware and bootstrap stay with their host |
+| `hosts/nixos-native/`, `hosts/nixos-x570/`, `hosts/nixos-wsl/` | Host-specific settings and state versions; hardware and bootstrap stay with their host |
+| `hosts/nixos-native/desktop.nix` | Desktop applications, networking and native-only home imports shared by both physical hosts |
 | `modules/nixos/` | Shared system settings, user, Zsh, base packages, Docker and nix-ld |
 | `home/default.nix` | Imports the shared Home Manager modules and defines the `config.lib.dotfiles.link` helper |
 | `home/modules/*.nix` | Home Manager packages and config links, one topic per module |
@@ -127,7 +128,7 @@ nix build --no-link \
   .#checks.x86_64-linux.lua-format \
   .#checks.x86_64-linux.zsh-syntax \
   .#checks.x86_64-linux.bash-syntax
-for host in nixos-wsl nixos-wsl-bootstrap nixos-native; do
+for host in nixos-wsl nixos-wsl-bootstrap nixos-native nixos-x570; do
   nix eval ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath"
 done
 ```

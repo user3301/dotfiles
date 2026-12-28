@@ -5,7 +5,7 @@
 | macOS | Homebrew Bundle using the root `Brewfile` | GNU Stow |
 | Arch Linux | pacman using the root `pacman-packages.txt` | GNU Stow |
 | NixOS WSL2 | Nix flake, `nixos-wsl` | Integrated Home Manager |
-| Native NixOS | Nix flake, `nixos-native` | Integrated Home Manager |
+| Native NixOS | Nix flake, `nixos-native` or `nixos-x570` | Integrated Home Manager |
 
 Nix is not required or configured for macOS or Arch Linux. The native package
 lists do not mirror the larger NixOS package set.
@@ -188,6 +188,64 @@ still work through a forwarding module; there is no need to rerun setup.
 
 ## Native NixOS
 
+The desktops share applications and Home Manager links, **not** hardware or
+boot partitions. Run rebuilds from `~/dotfiles` as `user3301`. Neither Make
+target partitions disks. `make switch`, `make build` and `make upgrade` are
+WSL-only.
+
+| Machine | Flake output | Normal rebuild |
+| --- | --- | --- |
+| Area-51 R5, two GTX 1080s | `nixos-native` | `make setup-native-nixos` |
+| MSI X570-A PRO, RTX 2070 SUPER | `nixos-x570` | `make setup-x570-nixos` |
+
+### X570 desktop
+
+Follow the [dedicated SSD installation guide](NIXOS-X570.md) for a fresh
+install. The BIWIN M350 and Windows' Samsung 970 EVO Plus have the **same
+capacity**. Only the BIWIN gets a new GPT: a 2 GiB FAT32 ESP labeled
+`X570BOOT` at `/boot` and the remaining space as ext4 labeled `x570-root`
+at `/`, including `/home` and `/nix`. These must be unique **filesystem**
+labels. There is no `/efi`, XBOOTLDR, disk swap or Windows mount.
+
+Set the BIWIN's **Linux Boot Manager** first in UEFI. The five-second
+systemd-boot menu handles daily OS selection; **F11** is a fallback, not
+required on every boot. Use the arrow keys and Enter for one boot or
+lowercase **d** to save the highlighted entry as preferred.
+
+Windows is on a different ESP. With `windowsEsp = null`, the X570 exposes
+**EDK2 UEFI Shell** instead of guessing a Windows entry. The base install
+in the guide enables that shell too. Follow steps 07-08: match `map -c`
+to the Samsung ESP's GPT `PARTUUID`, verify its Microsoft bootloader boots
+Windows, then set `windowsEsp` in `hosts/nixos-x570/configuration.nix` to
+the verified `HD...` name without a colon. This replaces the shell menu
+entry with **Windows 11**; it does not copy or modify Windows boot files.
+To rediscover a changed mapping, restore `null`, stage a rebuild and reboot.
+
+After booting the base installation, compare its generated hardware file
+and actual mounts with `hosts/nixos-x570/hardware-configuration.nix`. Preserve
+the label-based mounts. Before switching from the text console to the NVIDIA
+driver and greeter, build and stage the first desktop generation for reboot:
+
+```sh
+export NIX_CONFIG='extra-experimental-features = nix-command flakes'
+cd ~/dotfiles &&
+  findmnt -M / -S /dev/disk/by-label/x570-root &&
+  findmnt -M /boot -S /dev/disk/by-label/X570BOOT &&
+  nix eval --no-update-lock-file --raw .#nixosConfigurations.nixos-x570.config.boot.loader.systemd-boot.extraEntries \
+    --apply 'entries: entries."windows_11.conf"' &&
+  nix build --no-link --no-update-lock-file .#nixosConfigurations.nixos-x570.config.system.build.toplevel &&
+  nixos-rebuild boot --flake .#nixos-x570 --sudo
+```
+
+The Windows entry check is for the configured menu, not discovery mode.
+Stop if either mount is wrong or a command fails. Reboot without pressing
+F11, try both systems and confirm `nvidia-smi` shows the RTX 2070 SUPER.
+For subsequent updates,
+`make setup-x570-nixos` checks both mounts before switching. Keep the
+original console generation available until both operating systems boot.
+
+### Area-51 desktop
+
 `nixos-native` targets the installed x86_64 machine named `nixos`. It uses
 NetworkManager and boots to Noctalia Greeter. The SSH server is disabled.
 The systemd-boot layout has the EFI system partition at `/efi`, a separate
@@ -242,7 +300,7 @@ NIX_CONFIG='extra-experimental-features = nix-command flakes' \
 ```
 
 Log out and back in after the first switch to pick up Zsh and `docker` group
-membership. The group grants root-equivalent access. Both hosts provide the
+membership. The group grants root-equivalent access. All NixOS hosts provide the
 same CLI tools, language toolchains, PowerShell, Docker, Compose, and `nix-ld`.
 WSL's Docker daemon tuning and weekly pruning stay on WSL. **`make switch`
 targets WSL, not this host.**
@@ -255,7 +313,7 @@ password to start Niri, which launches Noctalia. You don't need to run
 colors, use **Settings → Security → Noctalia Greeter → Sync Now** in Noctalia.
 
 Niri skips the shortcut overlay at login. Press **Super+Shift+/** to show it.
-Use **Super+T** for Alacritty, **Super+E** for the Luciole file manager,
+Use **Super+T** for foot, **Super+E** for the Luciole file manager,
 and **Super+B** for Firefox. **Super+Space** opens the launcher and
 **Super+S** opens the control center.
 **Super+Shift+E** ends the session and returns to the greeter.
@@ -265,8 +323,8 @@ If the login screen doesn't appear, use
 On each workspace, a single tiled column fills the available width. A second
 column splits the space evenly. Further columns stay half-width; move between
 them with **Super+Left/Right**. Closing either of the last two expands the
-remaining column. Floating dialogs don't count. **Super+F** toggles column
-maximization and **Super+Shift+F** toggles fullscreen.
+remaining column. Floating dialogs don't count. **Super+F** toggles fullscreen
+for the focused window. **Super+Shift+F** toggles column maximization.
 
 Use `Super+(` (left) or `Super+)` (right) to stack a lone window below the
 windows in the adjacent column. On a US keyboard, these are **Super+Shift+9**
@@ -279,7 +337,20 @@ that checkout doesn't have the file yet, Niri uses `/etc/niri/config.kdl`
 from the worktree you rebuilt. Run `niri validate` to check the configuration.
 
 Home Manager links `~/.config/noctalia` to `~/dotfiles/noctalia/.config/noctalia`.
+The `[shell]` setting `polkit_agent = true` lets Noctalia show password
+prompts when Luciole needs permission to mount an internal drive.
+
+`[wallpaper.default]` points to `~/.config/noctalia/wallpapers/gruvbox_tux.png`
+in the linked directory. Noctalia crops the image separately for each monitor
+so Tux stays centered on both landscape and portrait displays.
+
 In `config.toml`, `margin_ends = 0` makes the default bar span the screen.
+The launcher at the top left uses the system's NixOS snowflake icon.
+The center of the bar shows the date, time and CPU usage percentage.
+The dock is enabled with Luciole, foot and Firefox pinned in that order.
+The dock reserves space and stays visible even when a column is maximized.
+A fullscreen window covers the dock only on its own monitor.
+
 `icon_shadow = true` works around dim dock icons. To correct washed-out
 colors after login, Noctalia's `started` hook waits two seconds and runs
 `noctalia msg dock-reload` once. This refreshes the dock on both monitors

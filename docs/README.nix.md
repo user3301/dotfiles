@@ -18,18 +18,13 @@ This creates the `user3301` configuration and clones the mutable checkout into
 `/home/user3301/dotfiles` before Home Manager activation. Restart with
 `wsl --shutdown` from PowerShell and reopen the distribution.
 
-On the installed native machine, review the [host-specific boot and filesystem
-layout](DEPLOYMENT.md#native-nixos) first. If replacing a TTY1 login, follow
-the instructions there to stage the new greeter for reboot. For normal
-switches the target enables flakes and uses sudo for activation:
+On a native machine, review the [host-specific boot and filesystem
+layout](DEPLOYMENT.md#native-nixos) first. For a new X570 installation, see the
+[dedicated SSD guide](NIXOS-X570.md). If replacing a TTY1 login, stage the new
+greeter for reboot before using the normal switch commands below.
 
-```sh
-cd ~/dotfiles
-make setup-native-nixos
-```
-
-Both host configurations are x86_64 and integrate Home Manager. There is no
-separate `home-manager switch --flake` workflow. The native host shares the WSL
+All host configurations are x86_64 and integrate Home Manager. There is no
+separate `home-manager switch --flake` workflow. Both desktops share the WSL
 command-line environment. Signing in at Noctalia Greeter
 [starts Niri and Noctalia](DEPLOYMENT.md#starting-the-desktop).
 
@@ -41,11 +36,14 @@ cd ~/dotfiles
 # WSL: rebuild the system and integrated home together
 make switch
 
-# Native NixOS
+# Area-51 (dual GTX 1080)
 make setup-native-nixos
+
+# X570 (RTX 2070 SUPER)
+make setup-x570-nixos
 ```
 
-For tools requested on both NixOS hosts, use `modules/nixos/` for system
+For tools requested on both native NixOS and WSL, use `modules/nixos/` for system
 packages or `home/modules/*.nix` imported by `home/default.nix` for user
 packages. Keep host-specific settings in `hosts/<host>/`. Add native GUI apps
 to `hosts/nixos-native/desktop.nix` or its native-only Home Manager imports.
@@ -69,7 +67,7 @@ nix flake update                  # all inputs
 nix flake update nixpkgs home-manager
 
 sudo nixos-rebuild switch --flake .#nixos-wsl
-# On the native host, use make setup-native-nixos instead
+# On a desktop, use its corresponding setup target above instead
 ```
 
 Review and commit `flake.lock` alongside intentional input changes. Updating
@@ -130,7 +128,7 @@ Integrated Home Manager packages and generated configuration belong to the
 system generation. Mutable symlink targets are not rolled back; restore
 application files separately from Git if necessary.
 
-Both NixOS systems enable weekly garbage collection with seven-day retention.
+All NixOS systems enable weekly garbage collection with seven-day retention.
 `make clean` runs `sudo nix-collect-garbage --delete-older-than 7d`; this removes
 older system generations and can eliminate rollback options. It is not a
 build-error recovery step.

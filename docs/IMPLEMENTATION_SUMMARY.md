@@ -17,10 +17,11 @@ Shared configs remain Stow-compatible. NixOS links them with Home Manager's
 `mkOutOfStoreSymlink`; macOS and Arch link them with Stow. NixOS expects the
 checkout at `/home/user3301/dotfiles`.
 
-Both NixOS hosts use the same Home Manager modules for shells, development
+All NixOS hosts use the same Home Manager modules for shells, development
 tools, Git, Neovim, Helix, terminal tools and language toolchains. They also
-share Docker, Compose and nix-ld. Use `make setup-native-nixos` to bootstrap or
-rebuild the installed machine. The macOS and Arch package manifests are
+share Docker, Compose and nix-ld. Both desktops import the same graphical
+environment. Rebuild the Area-51 with `make setup-native-nixos` and the X570
+with `make setup-x570-nixos`. The macOS and Arch package manifests are
 independent and do not reproduce the entire NixOS environment.
 
 Nix package sources are locked in `flake.lock`. Mutable config files,
@@ -28,7 +29,7 @@ Homebrew/pacman packages, Neovim plugin installation, Herdr plugins, and secrets
 are not made reproducible by that lockfile.
 
 CI runs GitHub Actions linting, four Nix flake quality checks, and evaluation
-of the native, WSL and WSL bootstrap configurations. It does not deploy
+of both desktops, WSL and WSL bootstrap. It does not deploy
 machines or install native macOS/Arch packages.
 
 ## Documentation map
@@ -36,6 +37,7 @@ machines or install native macOS/Arch packages.
 | Guide | Purpose |
 | --- | --- |
 | [Deployment](DEPLOYMENT.md) | Platform setup, hardware, dependencies, local overrides |
+| [X570 installation](NIXOS-X570.md) | Windows dual boot on a dedicated BIWIN SSD (Chinese) |
 | [NixOS](README.nix.md) | Rebuilds, updates, rollback, garbage collection |
 | [Architecture](ARCHITECTURE.md) | Modules, outputs, symlinks, CI |
 | [Quick reference](QUICK_REFERENCE.md) | Common commands and file locations |
