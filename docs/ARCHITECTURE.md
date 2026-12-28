@@ -94,7 +94,7 @@ checkout; neither desktop output creates it.
 | `terminal.nix` | Herdr, Yazi, Herdr/Yazi/Fastfetch symlinks |
 | `languages.nix` | Go, Rust, .NET 10, Protobuf, Python, Node.js toolchains |
 | `niri.nix` | Native only: links `niri/.config/niri` and runs `niri-auto-width.service` with the Niri session |
-| `noctalia.nix` | Native only: links `noctalia/.config/noctalia` for bar and dock settings |
+| `noctalia.nix` | Native only: links `noctalia/.config/noctalia` for shell settings and wallpaper images |
 
 All NixOS homes use .NET SDK 10 (10.0.404 in the current lockfile) from the
 shared `languages.nix` module, replacing .NET 8.
@@ -113,7 +113,7 @@ Neither WSL output imports this module. Native-only GUI apps can use NixOS
 or Home Manager settings without a top-level Stow package.
 
 The desktop module enables Firefox and the Luciole file manager, with GVfs
-for Trash and remote folders. It also provides Alacritty, mpv,
+for Trash and remote folders. It also provides foot, mpv,
 Xunlei (Thunder, `xunlei-uos`), the Adwaita cursor theme, `xwayland-satellite`
 and `wl-clipboard`. Xunlei still requires GTK 2, so only the desktops
 treat its `gtk+` package error as a warning.
@@ -135,8 +135,13 @@ Enabling a unit that NixOS symlinks would pin its current store path in
 
 Fontconfig gives `thunder` a static WenQuanYi Micro Hei fallback because it
 displays Chinese characters as squares with the variable Noto CJK font.
-The native monospace default is `JetBrainsMono Nerd Font Mono` so Alacritty
-can display Neovim's icons.
+The native monospace default is `JetBrainsMono Nerd Font Mono` so foot
+can display Neovim's icons. Home Manager generates `~/.config/foot/foot.ini`
+with an 11.25 pt font and no title bar.
+
+Both desktops use foot as the default terminal. Niri sets `TERMINAL=foot`
+for apps it launches, including Noctalia and Luciole. Apps that use
+`xdg-terminal-exec` select `foot.desktop`.
 
 The Noctalia Greeter module enables `greetd` on TTY1. After
 [sign-in](DEPLOYMENT.md#starting-the-desktop), Niri's Wayland session entry

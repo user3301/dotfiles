@@ -83,7 +83,7 @@ entry, or **F11** for the motherboard's fallback menu.
 
 Sign in at [Noctalia Greeter](DEPLOYMENT.md#starting-the-desktop) to start
 Niri and Noctalia automatically.
-**Super+T** opens a terminal, **Super+E** opens Luciole, and **Super+B**
+**Super+T** opens foot, **Super+E** opens Luciole, and **Super+B**
 opens Firefox. **Super+Space** opens the launcher and **Super+Shift+E**
 returns to the greeter.
 To stack a terminal below the current window, press **Super+T** then `Super+(`.
@@ -134,7 +134,7 @@ flake output.
 | Native boot, GPU and hardware | `configuration.nix` and `hardware-configuration.nix` in `hosts/nixos-native/` or `hosts/nixos-x570/` |
 | Both desktops' networking, apps and settings | `hosts/nixos-native/desktop.nix` and its Home Manager imports |
 | Niri keyboard shortcuts | `niri/.config/niri/config.kdl` |
-| Noctalia bar and dock (native only) | `noctalia/.config/noctalia/config.toml` |
+| Noctalia bar, dock and wallpaper (native only) | `noctalia/.config/noctalia/config.toml` |
 | Shared NixOS user packages | Modules imported by `home/default.nix` |
 | Portable application settings | Respective Stow package |
 | Local Git identity/signing | `git/.config/git/config.local` (ignored) |

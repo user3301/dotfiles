@@ -1,7 +1,25 @@
+[shell]
+polkit_agent = true
+
+[wallpaper]
+fill_mode = "crop"
+
+[wallpaper.default]
+path = "~/.config/noctalia/wallpapers/gruvbox_tux.png"
+
 [bar.default]
 margin_ends = 0
 
+[widget.launcher]
+custom_image = "/run/current-system/sw/share/icons/hicolor/scalable/apps/nix-snowflake.svg"
+
 [dock]
+enabled = true
+auto_hide = false
+smart_auto_hide = false
+reserve_space = true
+layer = "top" # Unlike the overlay layer, this sits below fullscreen windows.
+pinned = ["dev.noctalia.luciole", "foot", "firefox"]
 # With shadows, Noctalia loads icons directly to avoid dimming them.
 icon_shadow = true
 

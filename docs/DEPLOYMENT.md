@@ -313,7 +313,7 @@ password to start Niri, which launches Noctalia. You don't need to run
 colors, use **Settings → Security → Noctalia Greeter → Sync Now** in Noctalia.
 
 Niri skips the shortcut overlay at login. Press **Super+Shift+/** to show it.
-Use **Super+T** for Alacritty, **Super+E** for the Luciole file manager,
+Use **Super+T** for foot, **Super+E** for the Luciole file manager,
 and **Super+B** for Firefox. **Super+Space** opens the launcher and
 **Super+S** opens the control center.
 **Super+Shift+E** ends the session and returns to the greeter.
@@ -323,8 +323,8 @@ If the login screen doesn't appear, use
 On each workspace, a single tiled column fills the available width. A second
 column splits the space evenly. Further columns stay half-width; move between
 them with **Super+Left/Right**. Closing either of the last two expands the
-remaining column. Floating dialogs don't count. **Super+F** toggles column
-maximization and **Super+Shift+F** toggles fullscreen.
+remaining column. Floating dialogs don't count. **Super+F** toggles fullscreen
+for the focused window. **Super+Shift+F** toggles column maximization.
 
 Use `Super+(` (left) or `Super+)` (right) to stack a lone window below the
 windows in the adjacent column. On a US keyboard, these are **Super+Shift+9**
@@ -337,7 +337,19 @@ that checkout doesn't have the file yet, Niri uses `/etc/niri/config.kdl`
 from the worktree you rebuilt. Run `niri validate` to check the configuration.
 
 Home Manager links `~/.config/noctalia` to `~/dotfiles/noctalia/.config/noctalia`.
+The `[shell]` setting `polkit_agent = true` lets Noctalia show password
+prompts when Luciole needs permission to mount an internal drive.
+
+`[wallpaper.default]` points to `~/.config/noctalia/wallpapers/gruvbox_tux.png`
+in the linked directory. Noctalia crops the image separately for each monitor
+so Tux stays centered on both landscape and portrait displays.
+
 In `config.toml`, `margin_ends = 0` makes the default bar span the screen.
+The launcher at the top left uses the system's NixOS snowflake icon.
+The dock is enabled with Luciole, foot and Firefox pinned in that order.
+The dock reserves space and stays visible even when a column is maximized.
+A fullscreen window covers the dock only on its own monitor.
+
 `icon_shadow = true` works around dim dock icons. To correct washed-out
 colors after login, Noctalia's `started` hook waits two seconds and runs
 `noctalia msg dock-reload` once. This refreshes the dock on both monitors
