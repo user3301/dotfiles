@@ -15,6 +15,12 @@ hotkey-overlay {
     skip-at-startup
 }
 
+// Report tiled sizing even when floating so foot zooms the text, not the window.
+window-rule {
+    match app-id="^foot$"
+    tiled-state true
+}
+
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
     Mod+T { spawn "foot"; }

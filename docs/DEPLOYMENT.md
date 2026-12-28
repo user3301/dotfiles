@@ -336,6 +336,10 @@ Home Manager links `~/.config/niri` to `~/dotfiles/niri/.config/niri`. If
 that checkout doesn't have the file yet, Niri uses `/etc/niri/config.kdl`
 from the worktree you rebuilt. Run `niri validate` to check the configuration.
 
+In foot, `Ctrl++` and `Ctrl+-` change the font size without resizing the
+window. `Ctrl+0` restores the default size. Niri reports `tiled-state true`
+to foot even in floating mode so the text grid fits the window.
+
 Home Manager links `~/.config/noctalia` to `~/dotfiles/noctalia/.config/noctalia`.
 The `[shell]` setting `polkit_agent = true` lets Noctalia show password
 prompts when Luciole needs permission to mount an internal drive.
