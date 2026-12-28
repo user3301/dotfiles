@@ -346,6 +346,7 @@ so Tux stays centered on both landscape and portrait displays.
 
 In `config.toml`, `margin_ends = 0` makes the default bar span the screen.
 The launcher at the top left uses the system's NixOS snowflake icon.
+The center of the bar shows the date, time and CPU usage percentage.
 The dock is enabled with Luciole, foot and Firefox pinned in that order.
 The dock reserves space and stays visible even when a column is maximized.
 A fullscreen window covers the dock only on its own monitor.

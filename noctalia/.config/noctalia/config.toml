@@ -9,6 +9,7 @@ path = "~/.config/noctalia/wallpapers/gruvbox_tux.png"
 
 [bar.default]
 margin_ends = 0
+center = ["date", "clock", "cpu"]
 
 [widget.launcher]
 custom_image = "/run/current-system/sw/share/icons/hicolor/scalable/apps/nix-snowflake.svg"
