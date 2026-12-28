@@ -2,8 +2,8 @@
   description = "user3301's dotfiles for native NixOS and NixOS WSL2";
 
   inputs = {
-    # Nixpkgs - stable release
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+
     claude-code-nix = {
       url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -17,7 +17,7 @@
 
     # Home Manager - for user-level configuration
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.11";
+      url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

@@ -48,7 +48,7 @@ files. AeroSpace is macOS-only. Both Stow and Home Manager link Vim's
 
 ## Nix flake
 
-The inputs are `nixpkgs` (NixOS 26.11), `home-manager` (release-26.11),
+The inputs are `nixpkgs` (`nixos-unstable`), `home-manager` (`master`),
 `nixos-wsl`, `claude-code-nix`, `herdr`, and `luciole`. `flake.lock` records
 the resolved revisions.
 
@@ -96,7 +96,7 @@ checkout; neither desktop output creates it.
 | `niri.nix` | Native only: links `niri/.config/niri` and runs `niri-auto-width.service` with the Niri session |
 | `noctalia.nix` | Native only: links `noctalia/.config/noctalia` for shell settings and wallpaper images |
 
-All NixOS homes use .NET SDK 10 (10.0.404 in the current lockfile) from the
+All NixOS homes use .NET SDK 10 (10.0.405 in the current lockfile) from the
 shared `languages.nix` module, replacing .NET 8.
 
 The WSL host sets `systemd.user.startServices = "suggest"` so activation does

@@ -5,7 +5,7 @@ macOS and Arch Linux packages come from `Brewfile` and `pacman-packages.txt`.
 
 ## Main package set
 
-`nixpkgs` tracks `nixos-26.11` and Home Manager tracks `release-26.11`.
+`nixpkgs` tracks `nixos-unstable` and Home Manager tracks `master`.
 `flake.lock` pins their resolved commits. Updates are explicit:
 
 ```sh
