@@ -392,6 +392,27 @@ output "RIGHT MAKE MODEL SERIAL" {
 }
 ```
 
+On the X570, each monitor has its own Noctalia desktop clock and weather
+widget in `~/.local/state/noctalia/settings.toml`. List all four widget IDs
+in `desktop_widgets.widget_order`. Set each widget's `output` to the monitor
+serial from `niri msg outputs`, not the connector name, so the widgets stay
+on the same screens when DisplayPort numbers change.
+
+`focus-at-startup` only applies after sign-in. On the X570, Noctalia Greeter
+uses a separate local layout in `/var/lib/noctalia-greeter/sync.toml`. It
+centers the pointer on the first connected display in `layout`. List the
+landscape monitor first and use the same full monitor names as above:
+
+```toml
+[output]
+layout = "LEFT MAKE MODEL SERIAL:0,0; RIGHT MAKE MODEL SERIAL:2560,0"
+transforms = "LEFT MAKE MODEL SERIAL:normal; RIGHT MAKE MODEL SERIAL:270"
+scales = "LEFT MAKE MODEL SERIAL:1; RIGHT MAKE MODEL SERIAL:1"
+```
+
+Keep the other tables intact. **Sync Now** can replace these identifiers
+with connector names, so check the layout after syncing the login theme.
+
 ### NixOS username
 
 Both NixOS outputs take the username from `user` in `flake.nix` (`user3301`).
