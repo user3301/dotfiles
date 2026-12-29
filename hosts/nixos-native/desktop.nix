@@ -101,6 +101,7 @@
   environment.systemPackages = with pkgs; [
     adwaita-icon-theme
     foot
+    heroic
     mpv
     xunlei-uos
     xwayland-satellite

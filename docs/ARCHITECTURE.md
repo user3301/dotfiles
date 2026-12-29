@@ -125,6 +125,8 @@ On the Area-51, `greetd` retries at five-second intervals, with a limit of
 single RTX 2070 SUPER uses the stable driver's open kernel modules instead.
 Both desktops load `nvidia_drm` during system initialization.
 `programs.steam.enable` installs Steam and enables 32-bit graphics support.
+Both desktops also include Heroic Games Launcher (`heroic`) for Epic, GOG
+and Amazon Games.
 
 `programs.openlogi.enable` installs OpenLogi for Logitech devices and the udev
 rules that let the signed-in user access them. OpenLogi starts its own
