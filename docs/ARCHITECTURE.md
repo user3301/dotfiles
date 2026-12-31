@@ -118,6 +118,9 @@ Xunlei (Thunder, `xunlei-uos`), the Adwaita cursor theme, `xwayland-satellite`
 and `wl-clipboard`. Xunlei still requires GTK 2, so only the desktops
 treat its `gtk+` package error as a warning.
 
+`programs.localsend.enable` installs LocalSend on both desktops. By default,
+the module opens port 53317 for UDP discovery and TCP file transfers.
+
 Both GeForce GTX 1080s use NVIDIA's proprietary `legacy_580` driver with DRM
 modesetting for Niri. This is the last branch that supports Pascal GPUs.
 On the Area-51, `greetd` retries at five-second intervals, with a limit of

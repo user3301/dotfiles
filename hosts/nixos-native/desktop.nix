@@ -19,6 +19,7 @@
 
   programs = {
     firefox.enable = true;
+    localsend.enable = true;
     luciole.enable = true;
     niri.enable = true;
     noctalia = {
