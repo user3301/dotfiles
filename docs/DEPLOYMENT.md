@@ -348,9 +348,9 @@ With `[location]` set to `auto_locate = true`, Noctalia uses noctalia.dev
 to estimate each desktop's location from its public IP address and sends
 the approximate coordinates to Open-Meteo for weather forecasts.
 
-`[wallpaper.default]` points to `~/.config/noctalia/wallpapers/gruvbox_tux.png`
-in the linked directory. Noctalia crops the image separately for each monitor
-so Tux stays centered on both landscape and portrait displays.
+`[wallpaper.default]` selects `wallpaper_linux_generated_gruvbox.png` in
+`~/.config/noctalia/wallpapers/`. Noctalia centers and crops the image
+separately to fill each landscape or portrait display.
 
 In `config.toml`, `margin_ends = 0` makes the default bar span the screen.
 The launcher at the top left uses the system's NixOS snowflake icon.

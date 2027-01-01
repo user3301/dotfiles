@@ -8,7 +8,7 @@ auto_locate = true
 fill_mode = "crop"
 
 [wallpaper.default]
-path = "~/.config/noctalia/wallpapers/gruvbox_tux.png"
+path = "~/.config/noctalia/wallpapers/wallpaper_linux_generated_gruvbox.png"
 
 [bar.default]
 margin_ends = 0
