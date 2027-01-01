@@ -150,7 +150,11 @@ for apps it launches, including Noctalia and Luciole. Apps that use
 
 The Noctalia Greeter module enables `greetd` on TTY1. After
 [sign-in](DEPLOYMENT.md#starting-the-desktop), Niri's Wayland session entry
-runs `niri-session`. Niri launches Noctalia via `spawn-at-startup` in
+runs `niri-session`. Niri 26.12 prefers
+`dbus-update-activation-environment --systemd --all` to pass the login
+environment to D-Bus and systemd without a deprecation warning.
+
+Niri launches Noctalia via `spawn-at-startup` in
 `config.kdl`, not a second systemd user service. The same file ships as
 `/etc/niri/config.kdl` for deployments where the live checkout doesn't have
 the Niri config yet.
